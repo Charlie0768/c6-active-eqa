@@ -12,6 +12,29 @@ from run_b0 import sha256_file
 from run_b2_habitat import infer, make_answer_prompt, make_numbered_answer_prompt
 
 
+def compare_evidence_inputs(inputs):
+    """Keep the evidence pixels and prompt fixed while removing the other images."""
+    comparisons = []
+    for candidate in inputs:
+        if candidate["condition"] != "with_evidence" or candidate["prompt_variant"] != "numbered":
+            continue
+        prompt = (
+            "Use only the provided photographs. Count them in input order, starting from 1. "
+            "Answer briefly in English. For a supported answer, give the number of the photograph "
+            "that shows the evidence. "
+            'If evidence is insufficient, answer "unknown" and use frame 0. '
+            'Return JSON with the keys "answer" (string) and "frame" (integer). Question: '
+            + candidate["question"]
+        )
+        evidence_index = candidate["expected_frame"] - 1
+        mixed = {**candidate, "condition": "mixed_four", "prompt_variant": "numbered_variable_count", "prompt": prompt}
+        alone = {**mixed, "condition": "evidence_only", "expected_frame": 1,
+                 "image_names": [candidate["image_names"][evidence_index]],
+                 "image_hashes": [candidate["image_hashes"][evidence_index]]}
+        comparisons.extend((mixed, alone))
+    return comparisons
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--views", required=True, type=Path)
@@ -20,6 +43,8 @@ def main():
     parser.add_argument("--questions", type=Path, default=Path("data/local_hm3d_dev_inventory.json"))
     parser.add_argument("--model", type=Path, default=Path("models/qwen3-vl-2b-instruct-4bit"))
     parser.add_argument("--match-inputs", type=Path, help="Require exact input parity with a previous report")
+    parser.add_argument("--compare-evidence-only", action="store_true",
+                        help="Compare the evidence image alone and among three distractors with one shared prompt")
     args = parser.parse_args()
     if args.output.exists():
         parser.error("Choose a new output file")
@@ -80,6 +105,8 @@ def main():
         if any(record[key] != value
                for record, candidate in zip(baseline["rows"], inputs) for key, value in candidate.items()):
             parser.error("Question, prompt, RGB hash, order or evidence annotation differs from the baseline")
+    if args.compare_evidence_only:
+        inputs = compare_evidence_inputs(inputs)
 
     model_path = args.model.resolve()
     index = model_path / "model.safetensors.index.json"
