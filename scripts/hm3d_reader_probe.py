@@ -1,6 +1,7 @@
 """Compare B2 answer prompts while adding one reviewed evidence image per OpenEQA question."""
 import argparse
 import json
+import time
 from importlib.metadata import version
 from pathlib import Path
 
@@ -18,6 +19,7 @@ def main():
     parser.add_argument("--manifest", type=Path, default=Path("data/hm3d_reader_dev.json"))
     parser.add_argument("--questions", type=Path, default=Path("data/local_hm3d_dev_inventory.json"))
     parser.add_argument("--model", type=Path, default=Path("models/qwen3-vl-2b-instruct-4bit"))
+    parser.add_argument("--match-inputs", type=Path, help="Require exact input parity with a previous report")
     args = parser.parse_args()
     if args.output.exists():
         parser.error("Choose a new output file")
@@ -51,14 +53,7 @@ def main():
         if type(slot) is not int or not 1 <= slot <= 4 or case["evidence_image"] in negatives:
             parser.error("Each case must replace one control image with a distinct evidence image")
 
-    from mlx_vlm import load
-    from mlx_vlm.utils import load_config
-
-    model_path = args.model.resolve()
-    weights_hash = sha256_file(model_path / "model.safetensors")
-    model, processor = load(str(model_path))
-    config = load_config(str(model_path))
-    rows = []
+    inputs = []
     for case in cases:
         qid, slot = case["question_id"], case["evidence_slot"]
         question = bank[qid]
@@ -69,16 +64,55 @@ def main():
             for condition, names, expected_frame in (
                 ("with_evidence", positives, slot), ("without_evidence", negatives, 0),
             ):
-                raw, _ = infer(model, processor, config, prompt, [args.views / name for name in names])
-                answer, frame, valid = normalize_prediction(raw, len(names))
-                rows.append({
+                inputs.append({
                     "question_id": qid, "question": question, "condition": condition, "prompt_variant": variant,
                     "prompt": prompt, "image_names": names, "image_hashes": [hashes[name] for name in names],
-                    "expected_frame": expected_frame, "raw": raw, "answer": answer, "valid_json": valid,
-                    "cited_frame": frame,
+                    "expected_frame": expected_frame,
                 })
-    report = {"scene_id": scene, "manifest_sha256": sha256_file(args.manifest),
-              "model_weights_sha256": weights_hash, "mlx_vlm_version": version("mlx-vlm"), "rows": rows}
+
+    manifest_hash = sha256_file(args.manifest)
+    mlx_version = version("mlx-vlm")
+    if args.match_inputs:
+        baseline = json.loads(args.match_inputs.read_text())
+        if (baseline["scene_id"] != scene or baseline["manifest_sha256"] != manifest_hash
+                or baseline["mlx_vlm_version"] != mlx_version or len(baseline["rows"]) != len(inputs)):
+            parser.error("Baseline scene, manifest, MLX version or row count differs")
+        if any(record[key] != value
+               for record, candidate in zip(baseline["rows"], inputs) for key, value in candidate.items()):
+            parser.error("Question, prompt, RGB hash, order or evidence annotation differs from the baseline")
+
+    model_path = args.model.resolve()
+    index = model_path / "model.safetensors.index.json"
+    weight_paths = []
+    if index.is_file():
+        weight_names = sorted(set(json.loads(index.read_text())["weight_map"].values()))
+        weight_paths = [model_path / name for name in weight_names if (model_path / name).is_file()]
+    if not weight_paths:
+        # Repacked MLX checkpoints can retain an index referring to the original shards.
+        weight_paths = sorted(path for path in model_path.glob("*.safetensors")
+                              if not path.name.endswith("consolidated.safetensors"))
+    if not weight_paths:
+        parser.error("The model directory has no safetensors weights")
+    weights_hashes = {path.name: sha256_file(path) for path in weight_paths}
+
+    from mlx_vlm import load
+    from mlx_vlm.utils import load_config
+
+    model, processor = load(str(model_path))
+    config = load_config(str(model_path))
+    rows = []
+    for candidate in inputs:
+        paths = [args.views / name for name in candidate["image_names"]]
+        start = time.perf_counter()
+        raw, peak = infer(model, processor, config, candidate["prompt"], paths)
+        elapsed = round(time.perf_counter() - start, 3)
+        answer, frame, valid = normalize_prediction(raw, len(paths))
+        rows.append({**candidate, "raw": raw, "answer": answer, "valid_json": valid, "cited_frame": frame,
+                     "elapsed_s": elapsed, "peak_gb": peak})
+    report = {"scene_id": scene, "manifest_sha256": manifest_hash, "mlx_vlm_version": mlx_version,
+              "model_weight_files_sha256": weights_hashes, "rows": rows}
+    if len(weights_hashes) == 1:
+        report["model_weights_sha256"] = next(iter(weights_hashes.values()))
     with args.output.open("x") as file:
         file.write(json.dumps(report, indent=2) + "\n")
     print(f"Wrote {len(rows)} results to {args.output}")
