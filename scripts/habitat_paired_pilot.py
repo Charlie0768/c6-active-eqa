@@ -54,8 +54,12 @@ def render(args):
     controls = CONTROLS if args.policy == "uniform" else RECOVERY_CONTROLS
     space = {action: hs.agent.ActionSpec(name, hs.agent.ActuationSpec(amount))
              for action, (name, amount) in controls.items()}
-    sequence = sample_actions(args.seed, BUDGET) if args.policy == "uniform" else None
     rng = random.Random(args.seed)
+    sequence = None
+    if args.policy == "uniform":
+        sequence = sample_actions(args.seed, BUDGET)
+    elif args.policy == "matched_uniform":
+        sequence = rng.choices(tuple(RECOVERY_CONTROLS), k=BUDGET)
     frames = []
     with hs.Simulator(camera_config(scene, space)) as sim:
         if not sim.pathfinder.load_nav_mesh(str(navmesh)):
@@ -151,7 +155,7 @@ def main():
     sim = sub.add_parser("render")
     sim.add_argument("--scene", type=Path, required=True)
     sim.add_argument("--seed", type=int, default=17)
-    sim.add_argument("--policy", choices=("uniform", "collision_aware"), default="uniform")
+    sim.add_argument("--policy", choices=("uniform", "collision_aware", "matched_uniform"), default="uniform")
     vl = sub.add_parser("answer")
     vl.add_argument("--question-id", required=True, type=uuid.UUID)
     vl.add_argument("--data", type=Path, default=Path("data/raw/route-a/open-eqa-v0.json"))

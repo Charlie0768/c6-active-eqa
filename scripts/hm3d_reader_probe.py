@@ -12,20 +12,23 @@ from run_b0 import sha256_file
 from run_b2_habitat import infer, make_answer_prompt, make_numbered_answer_prompt
 
 
+def make_variable_count_answer_prompt(question):
+    return (
+        "Use only the provided photographs. Count them in input order, starting from 1. "
+        "Answer briefly in English. For a supported answer, give the number of the photograph "
+        "that shows the evidence. "
+        'If evidence is insufficient, answer "unknown" and use frame 0. '
+        'Return JSON with the keys "answer" (string) and "frame" (integer). Question: ' + question
+    )
+
+
 def compare_evidence_inputs(inputs):
     """Keep the evidence pixels and prompt fixed while removing the other images."""
     comparisons = []
     for candidate in inputs:
         if candidate["condition"] != "with_evidence" or candidate["prompt_variant"] != "numbered":
             continue
-        prompt = (
-            "Use only the provided photographs. Count them in input order, starting from 1. "
-            "Answer briefly in English. For a supported answer, give the number of the photograph "
-            "that shows the evidence. "
-            'If evidence is insufficient, answer "unknown" and use frame 0. '
-            'Return JSON with the keys "answer" (string) and "frame" (integer). Question: '
-            + candidate["question"]
-        )
+        prompt = make_variable_count_answer_prompt(candidate["question"])
         evidence_index = candidate["expected_frame"] - 1
         mixed = {**candidate, "condition": "mixed_four", "prompt_variant": "numbered_variable_count", "prompt": prompt}
         alone = {**mixed, "condition": "evidence_only", "expected_frame": 1,

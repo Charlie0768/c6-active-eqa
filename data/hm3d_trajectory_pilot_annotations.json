@@ -1,0 +1,83 @@
+[
+  {
+    "question_id": "91a12c51-1ca0-4651-902a-c5aaeb62534f",
+    "condition": "B0",
+    "trace_sha256": "8288f31b0c6921283409be4213508ff0341483405e50d9c5f5b77fbe3f0e9f0e",
+    "raw": "{\"answer\": \"unknown\", \"frame\": 0}",
+    "sufficient_frame_groups": [],
+    "answer_correct": false,
+    "note": "起始画面以石墙和窗框为主，目标与判题所需信息均未出现。"
+  },
+  {
+    "question_id": "91a12c51-1ca0-4651-902a-c5aaeb62534f",
+    "condition": "B1",
+    "trace_sha256": "8288f31b0c6921283409be4213508ff0341483405e50d9c5f5b77fbe3f0e9f0e",
+    "raw": "{\"answer\": \"couch\", \"frame\": 3}",
+    "sufficient_frame_groups": [],
+    "answer_correct": false,
+    "note": "第 9、12、14–16、19–20 步有沙发边缘，沙发另一端始终被裁掉。选中的第 20 步仍是局部。"
+  },
+  {
+    "question_id": "91a12c51-1ca0-4651-902a-c5aaeb62534f",
+    "condition": "B2",
+    "trace_sha256": "4d55251a3f646a31ae241ea43ad3e956232162d7f00a3bb62ff74b94ffc98ba6",
+    "raw": "{\"answer\": \"couch\", \"frame\": [2]}",
+    "sufficient_frame_groups": [],
+    "answer_correct": false,
+    "note": "第 3–4、9–14、16–17、19–20 步只拍到沙发局部，无法判断整体轮廓。"
+  },
+  {
+    "question_id": "93e19ff9-bfbd-4623-84a3-82c66528477e",
+    "condition": "B0",
+    "trace_sha256": "8288f31b0c6921283409be4213508ff0341483405e50d9c5f5b77fbe3f0e9f0e",
+    "raw": "{\"answer\": \"unknown\", \"frame\": 0}",
+    "sufficient_frame_groups": [],
+    "answer_correct": false,
+    "note": "起始画面以石墙和窗框为主，目标与判题所需信息均未出现。"
+  },
+  {
+    "question_id": "93e19ff9-bfbd-4623-84a3-82c66528477e",
+    "condition": "B1",
+    "trace_sha256": "8288f31b0c6921283409be4213508ff0341483405e50d9c5f5b77fbe3f0e9f0e",
+    "raw": "{\"answer\": \"unknown\", \"frame\": 0}",
+    "sufficient_frame_groups": [],
+    "answer_correct": false,
+    "note": "扫到的客厅区域只可确认沙发和茶几，未看清题目所指的多色椅及其轮廓。"
+  },
+  {
+    "question_id": "93e19ff9-bfbd-4623-84a3-82c66528477e",
+    "condition": "B2",
+    "trace_sha256": "6edadc6d1bd7fceb0ee4fd91f18518d24ab50b37c3b622f9f9f676e4188cbbc9",
+    "raw": "unknown",
+    "sufficient_frame_groups": [],
+    "answer_correct": false,
+    "note": "至少四次转回同一撞墙方向。画面可见茶几和沙发，未拍清目标椅子的轮廓。"
+  },
+  {
+    "question_id": "35c42d77-9cdd-4072-b423-768350e0dbf2",
+    "condition": "B0",
+    "trace_sha256": "8288f31b0c6921283409be4213508ff0341483405e50d9c5f5b77fbe3f0e9f0e",
+    "raw": "{\"answer\": \"yes\", \"frame\": 1}",
+    "sufficient_frame_groups": [],
+    "answer_correct": true,
+    "note": "起始画面以石墙和窗框为主，目标与判题所需信息均未出现。模型答 yes，与参考一致，但所引第 0 步无法支持。"
+  },
+  {
+    "question_id": "35c42d77-9cdd-4072-b423-768350e0dbf2",
+    "condition": "B1",
+    "trace_sha256": "8288f31b0c6921283409be4213508ff0341483405e50d9c5f5b77fbe3f0e9f0e",
+    "raw": "{\"answer\": \"no\", \"frame\": [0]}",
+    "sufficient_frame_groups": [],
+    "answer_correct": false,
+    "note": "石墙开口只有相邻区域的一角，未拍到足以判断餐桌与厨房连通关系的画面。"
+  },
+  {
+    "question_id": "35c42d77-9cdd-4072-b423-768350e0dbf2",
+    "condition": "B2",
+    "trace_sha256": "609017b22556a4fbf864da9b0204d7b1b4be4922b762725e660ee15afd9b2374",
+    "raw": "{\"answer\": \"no\", \"frame\": [0]}",
+    "sufficient_frame_groups": [],
+    "answer_correct": false,
+    "note": "轨迹在起点和客厅窗墙附近，未拍到餐桌与厨房的空间关系。"
+  }
+]
