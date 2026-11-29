@@ -9,7 +9,7 @@ from PIL import Image
 from habitat_paired_pilot import BUDGET, RECOVERY_CONTROLS, normalize_prediction
 from run_b0 import sha256_file
 from run_b1_random import select_frame_steps
-from run_b2_habitat import infer, make_answer_prompt
+from run_b2_habitat import infer, make_answer_prompt, make_numbered_answer_prompt
 
 SCENE = "GLAQ4DNUx5U.basis.glb"
 QUESTION_ID = "91a12c51-1ca0-4651-902a-c5aaeb62534f"
@@ -69,15 +69,6 @@ def render(args):
 
 
 def answer_prompts(question):
-    numbered_intro = (
-        "Use only these four photographs. Count them in input order: first=1, second=2, third=3, fourth=4. "
-        "Answer briefly in English. "
-    )
-    numbered_rule = (
-        "For a supported answer, report the number 1, 2, 3, or 4 of the single photograph that shows the evidence. "
-        'If evidence is insufficient, answer "unknown" and use frame 0. '
-        'Return JSON with the keys "answer" (string) and "frame" (integer). Question: '
-    )
     outline_rule = (
         "For the shape, first find a photograph showing both ends of the couch. "
         "Trace the visible seating outline from one end through the middle to the other end. "
@@ -85,8 +76,8 @@ def answer_prompts(question):
     )
     return {
         "original": make_answer_prompt(question),
-        "numbered": numbered_intro + numbered_rule + question,
-        "outline": numbered_intro + outline_rule + numbered_rule + question,
+        "numbered": make_numbered_answer_prompt(question),
+        "outline": make_numbered_answer_prompt(question, outline_rule),
     }
 
 

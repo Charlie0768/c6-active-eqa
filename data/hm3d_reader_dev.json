@@ -1,0 +1,31 @@
+{
+  "scene_id": "GLAQ4DNUx5U",
+  "without_evidence": ["p18-1.png", "p18-2.png", "p18-3.png", "p23-1.png"],
+  "cases": [
+    {
+      "question_id": "c3054a94-e904-4bb5-b7b7-47b14d052d85",
+      "evidence_image": "p28-2.png",
+      "evidence_slot": 3
+    },
+    {
+      "question_id": "d2f68af9-ef54-48cd-8dc2-f2cfff48489b",
+      "evidence_image": "p28-2.png",
+      "evidence_slot": 2
+    },
+    {
+      "question_id": "35c42d77-9cdd-4072-b423-768350e0dbf2",
+      "evidence_image": "p05-1.png",
+      "evidence_slot": 4
+    },
+    {
+      "question_id": "206ca121-9185-484d-ab22-acfb082b1359",
+      "evidence_image": "p16-1.png",
+      "evidence_slot": 1
+    },
+    {
+      "question_id": "91a12c51-1ca0-4651-902a-c5aaeb62534f",
+      "evidence_image": "couch-reference.png",
+      "evidence_slot": 2
+    }
+  ]
+}

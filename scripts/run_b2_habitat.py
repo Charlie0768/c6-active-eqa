@@ -98,6 +98,16 @@ def make_answer_prompt(question):
             'Return JSON only: {"answer":"...","frame":0}. Question: ' + question)
 
 
+def make_numbered_answer_prompt(question, visual_instruction=""):
+    return (
+        "Use only these four photographs. Count them in input order: first=1, second=2, third=3, fourth=4. "
+        "Answer briefly in English. " + visual_instruction +
+        "For a supported answer, report the number 1, 2, 3, or 4 of the single photograph that shows the evidence. "
+        'If evidence is insufficient, answer "unknown" and use frame 0. '
+        'Return JSON with the keys "answer" (string) and "frame" (integer). Question: ' + question
+    )
+
+
 def main():
     from mlx_vlm import load
     from mlx_vlm.utils import load_config
