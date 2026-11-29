@@ -68,6 +68,28 @@ def render(args):
     (args.run / "trace.json").write_text(json.dumps(trace, indent=2) + "\n")
 
 
+def answer_prompts(question):
+    numbered_intro = (
+        "Use only these four photographs. Count them in input order: first=1, second=2, third=3, fourth=4. "
+        "Answer briefly in English. "
+    )
+    numbered_rule = (
+        "For a supported answer, report the number 1, 2, 3, or 4 of the single photograph that shows the evidence. "
+        'If evidence is insufficient, answer "unknown" and use frame 0. '
+        'Return JSON with the keys "answer" (string) and "frame" (integer). Question: '
+    )
+    outline_rule = (
+        "For the shape, first find a photograph showing both ends of the couch. "
+        "Trace the visible seating outline from one end through the middle to the other end. "
+        "Use the overall outline to name the shape. "
+    )
+    return {
+        "original": make_answer_prompt(question),
+        "numbered": numbered_intro + numbered_rule + question,
+        "outline": numbered_intro + outline_rule + numbered_rule + question,
+    }
+
+
 def answer(args):
     if args.output.exists():
         raise FileExistsError(args.output)
@@ -112,21 +134,28 @@ def answer(args):
 
     model, processor = load(str(args.model.resolve()))
     config = load_config(str(args.model.resolve()))
-    prompt = make_answer_prompt(baseline_result["question"])
+    question = baseline_result["question"]
+    prompts = answer_prompts(question) if args.compare_prompts else {"original": make_answer_prompt(question)}
     rows = []
-    for name, inputs in conditions.items():
-        paths = [run / frame["image"] for run, frame in inputs]
-        raw, _ = infer(model, processor, config, prompt, paths)
-        prediction, frame, valid = normalize_prediction(raw, len(paths))
-        rows.append({
-            "condition": name, "image_paths": [str(path) for path in paths],
-            "image_hashes": [item["sha256"] for _, item in inputs],
-            "raw": raw, "answer": prediction, "valid_json": valid,
-            "cited_frame": frame, "cited_path": str(paths[frame - 1]) if valid and frame else None,
-        })
-    report = {"question_id": QUESTION_ID, "prompt": prompt, "model_weights_sha256": weights_hash,
+    for variant, prompt in prompts.items():
+        for name, inputs in conditions.items():
+            paths = [run / frame["image"] for run, frame in inputs]
+            raw, _ = infer(model, processor, config, prompt, paths)
+            prediction, frame, valid = normalize_prediction(raw, len(paths))
+            row = {
+                "condition": name, "image_paths": [str(path) for path in paths],
+                "image_hashes": [item["sha256"] for _, item in inputs],
+                "raw": raw, "answer": prediction, "valid_json": valid,
+                "cited_frame": frame, "cited_path": str(paths[frame - 1]) if valid and frame else None,
+            }
+            if args.compare_prompts:
+                row["prompt_variant"] = variant
+            rows.append(row)
+    report = {"question_id": QUESTION_ID, "prompt": prompts["original"], "model_weights_sha256": weights_hash,
               "mlx_vlm_version": mlx_version, "manual_trace_sha256": sha256_file(manual_trace_path),
               "baseline_trace_sha256": baseline_result["trace_sha256"], "conditions": rows}
+    if args.compare_prompts:
+        report["prompt_variants"] = prompts
     with args.output.open("x") as file:
         file.write(json.dumps(report, indent=2) + "\n")
     print(json.dumps(report, indent=2))
@@ -145,6 +174,8 @@ def main():
     answer_mode.add_argument("--full-step", required=True, type=int)
     answer_mode.add_argument("--output", required=True, type=Path)
     answer_mode.add_argument("--model", type=Path, default=Path("models/qwen3-vl-2b-instruct-4bit"))
+    answer_mode.add_argument("--compare-prompts", action="store_true",
+                             help="Run the original, explicitly numbered, and outline prompts on the same images")
     answer_mode.set_defaults(run_mode=answer)
     args = parser.parse_args()
     args.run_mode(args)
