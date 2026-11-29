@@ -13,6 +13,7 @@ from run_b0 import sha256_file
 from run_b1_random import select_frame_steps
 
 PREFIX = "C6_STEP "
+OPPOSITE_TURNS = {"RotateLeft": "RotateRight", "RotateRight": "RotateLeft"}
 
 
 def read_step(worker):
@@ -76,17 +77,25 @@ def parse_action(raw):
     return None, "missing_action"
 
 
-def choose_action(proposed, previous_collision, turn_streak):
-    """Allow model steering while ensuring turns and collisions cannot stall forever."""
+def choose_action(proposed, previous_collision, turn_streak, *, recovery_turn=None):
+    """Apply collision recovery and limit consecutive turns while allowing model steering."""
     if previous_collision:
         if proposed in ("RotateLeft", "RotateRight"):
             return proposed, "model_after_collision"
         return "RotateRight", "collision_recovery"
     if turn_streak >= 2:
         return "MoveAhead", "turn_limit"
+    if proposed in OPPOSITE_TURNS and proposed == OPPOSITE_TURNS.get(recovery_turn):
+        return "MoveAhead", "avoid_collision_reversal"
     if proposed is not None:
         return proposed, "model"
     return "MoveAhead", "missing_action_fallback"
+
+
+def make_answer_prompt(question):
+    return ("Use only these four photographs in order. Answer briefly in English. "
+            "If evidence is insufficient, answer unknown and give frame 0. "
+            'Return JSON only: {"answer":"...","frame":0}. Question: ' + question)
 
 
 def main():
@@ -99,6 +108,8 @@ def main():
     parser.add_argument("--data", type=Path, default=Path("data/raw/route-a/open-eqa-v0.json"))
     parser.add_argument("--model", type=Path, default=Path("models/qwen3-vl-2b-instruct-4bit"))
     parser.add_argument("--run", type=Path, required=True)
+    parser.add_argument("--avoid-collision-reversal", action="store_true",
+                        help="After turning away from a collision, try the new heading before reversing.")
     args = parser.parse_args()
     scene = args.scene.resolve(strict=True)
     rows = json.loads(args.data.read_text())
@@ -145,7 +156,12 @@ def main():
                               f"Question: {questions[0]}")
                     raw, peak = infer(model, processor, config, prompt, [image])
                     proposed, parse_source = parse_action(raw)
-                    action, decision_reason = choose_action(proposed, previous_collision, turn_streak)
+                    recovery_turn = None
+                    if args.avoid_collision_reversal and decisions and decisions[-1]["previous_collision"]:
+                        recovery_turn = decisions[-1]["action"]
+                    action, decision_reason = choose_action(
+                        proposed, previous_collision, turn_streak, recovery_turn=recovery_turn
+                    )
                     worker.stdin.write(json.dumps({"action": action}) + "\n")
                     worker.stdin.flush()
                     next_observation = read_step(worker)
@@ -169,14 +185,12 @@ def main():
     trace = json.loads((args.run / "trace.json").read_text())
     steps = select_frame_steps(BUDGET)
     selected = [args.run / trace["frames"][i]["image"] for i in steps]
-    prompt = ("Use only these four photographs in order. Answer briefly in English. "
-              "If evidence is insufficient, answer unknown and give frame 0. "
-              'Return JSON only: {"answer":"...","frame":0}. Question: ' + questions[0])
-    raw, peak = infer(model, processor, config, prompt, selected)
+    raw, peak = infer(model, processor, config, make_answer_prompt(questions[0]), selected)
     answer, frame, valid = normalize_prediction(raw, len(selected))
     result = dict(question_id=str(args.question_id), question=questions[0], scene=scene.name,
                   model=str(args.model), model_weights_sha256=sha256_file(args.model / "model.safetensors"),
                   mlx_vlm_version=version("mlx-vlm"), budget=BUDGET, actions_used=len(decisions),
+                  navigation_policy="avoid_collision_reversal" if args.avoid_collision_reversal else "v2",
                   selected_steps=steps, answer=answer, raw=raw, valid_answer_json=valid,
                   cited_step=steps[frame - 1] if valid and frame else None,
                   parsed_model_action_count=sum(d["proposed_action"] is not None for d in decisions),

@@ -31,6 +31,15 @@ class ActionParsingTest(unittest.TestCase):
         self.assertEqual(choose_action("MoveAhead", True, 0),
                          ("RotateRight", "collision_recovery"))
 
+    def test_try_the_new_heading_before_reversing_a_collision_turn(self):
+        for proposed, recovery_turn in (("RotateLeft", "RotateRight"), ("RotateRight", "RotateLeft")):
+            with self.subTest(proposed=proposed):
+                self.assertEqual(choose_action(proposed, False, 1, recovery_turn=recovery_turn),
+                                 ("MoveAhead", "avoid_collision_reversal"))
+                self.assertEqual(choose_action(proposed, False, 1), (proposed, "model"))
+                self.assertEqual(choose_action(recovery_turn, False, 1, recovery_turn=recovery_turn),
+                                 (recovery_turn, "model"))
+
 
 if __name__ == "__main__":
     unittest.main()
