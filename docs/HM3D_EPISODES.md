@@ -70,3 +70,5 @@ runs/habitat-env/bin/python scripts/replay_hm3d_evidence_routes.py \
 ```
 
 `--routes` 读取数组，每行包含 `question_id`、`island`、从零开始的 `position_index`、`heading_deg` 和 `actions`。逐题改试其他候选时使用新的输出目录。候选清单和路线重放均输出到本机。正式题目的模型和提示词调整仍只使用开发住宅。[开发验证与批量坐标结果](../logs/2026-11-30-hm3d-start-protocol.md)
+
+首套测试住宅 `HaxA7YrQdEC` 的 8 道首选题已检查，7 道通过、1 道待复核。通过题的首帧哈希与候选位姿已进清单，题目级路线、画面及审核说明留在本机。首批参考路线只需原地转向，后续汇总保留各题的动作数和前进次数，用于解释题集的探索难度。[首套测试住宅验收](../logs/2026-11-30-hm3d-test-hax.md)
