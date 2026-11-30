@@ -1,0 +1,56 @@
+[
+  {
+    "question_id": "2d0b6748-bc9d-405a-ad38-6d6711162211",
+    "island": 1,
+    "position_index": 2,
+    "heading_deg": 90,
+    "actions": [
+      "RotateRight",
+      "MoveAhead",
+      "MoveAhead",
+      "RotateRight"
+    ]
+  },
+  {
+    "question_id": "cf5eb398-f811-4345-9f0f-77c72bdcfbf9",
+    "island": 1,
+    "position_index": 2,
+    "heading_deg": 90,
+    "actions": [
+      "RotateLeft",
+      "RotateLeft",
+      "MoveAhead",
+      "MoveAhead",
+      "MoveAhead",
+      "MoveAhead",
+      "MoveAhead",
+      "MoveAhead",
+      "MoveAhead",
+      "MoveAhead"
+    ]
+  },
+  {
+    "question_id": "72529064-198f-4cbc-800d-2e5a2476d5c3",
+    "island": 1,
+    "position_index": 8,
+    "heading_deg": 0,
+    "actions": [
+      "RotateLeft",
+      "MoveAhead",
+      "RotateLeft",
+      "MoveAhead"
+    ]
+  },
+  {
+    "question_id": "9d8ffc3b-4f98-4bc2-8fd3-ce696223c7c9",
+    "island": 1,
+    "position_index": 0,
+    "heading_deg": 180,
+    "actions": [
+      "MoveAhead",
+      "RotateLeft",
+      "MoveAhead",
+      "RotateLeft"
+    ]
+  }
+]

@@ -50,3 +50,23 @@ runs/habitat-env/bin/python scripts/register_hm3d_minival.py --archive "$HOME/Do
 ```
 
 OpenEQA 公布的历史位姿链接显示过期，本地 `states.tgz` 是 HTML。若能恢复官方位姿，按场景和题目登记来源与首帧。若采用课程允许的自定义起点，逐题离线核查候选起点能否在 20 步内拍到足以判题的证据，然后冻结位置、朝向、首帧和所用场景版本。B0–B3 共用当题起点。开发调试放在开发住宅，正式测试在冻结后开始。起点和人工证据记录用于环境初始化及离线验收，模型输入沿用 RGB、题干和各策略定义的观察。 [OpenEQA 历史位姿说明](https://github.com/facebookresearch/open-eqa/blob/main/data/README.md#hm3d)
+
+## 多连通区验收规则
+
+本项目的自定义起点采用 `hm3d-starts-v1`。导航连通区是 Habitat 在当前导航网格中能够连续移动的一组位置。一栋房子可能按楼层或障碍被拆成多个区。
+
+1. **生成候选。** 逐住宅校对 navmesh 哈希，用住宅 ID、区编号和协议版本派生固定种子。每区抽取 256 次，在有效样本中保留首个点，再依次选距已保留点集合最远的点。每 4 m² 取约 1 个位置，每区至少 4 个、最多 24 个。每个位置登记 0°、90°、180°、270°。候选生成只读场景资产记录。
+2. **找证据并试走。** 逐题按公开题干和参考答案离线确认 RGB 证据视角。优先从该视角所在区的候选试走，按到视角的导航距离由近到远，再按位置编号和朝向排序。20 次前进最多移动约 5 米，到某个视角的导航距离超过 5 米时可改查同一区的其他证据视角。距离只用于安排试走顺序。验收以 Habitat 实际执行的 `MoveAhead`、`RotateLeft`、`RotateRight` 为准，失败动作计入 20 步。
+3. **逐题登记。** 首帧须缺少充分证据，随后至少一帧须支持答案。接受按顺序找到的第一个通过起点，复位后验证各步位姿与碰撞标记。登记协议版本、候选编号、场景和首帧哈希、参考动作与证据帧。找不到充分证据或有效路线时保留待验收原因。同住宅备用题按清单顺序接受相同检查，使用备用题时记录替换。冻结前汇报缺额。
+4. **用于评估。** B0–B3 共用冻结位姿。测试答案、人工路线和取证图只保留在离线验收资料中。根据本规则所得结果适用于项目定义的可取证题集。保留每题参考路线长度，方便说明首帧以外的取证难度。
+
+从项目根目录生成候选，再用已登记的开发路线复验。
+
+```bash
+runs/habitat-env/bin/python scripts/sample_hm3d_start_candidates.py --output runs/hm3d-start-candidates.json
+runs/habitat-env/bin/python scripts/replay_hm3d_evidence_routes.py \
+  --scene tQ5s4ShP627 --candidates runs/hm3d-start-candidates.json \
+  --routes data/hm3d_start_protocol_dev_routes.json --output runs/hm3d-start-protocol-dev
+```
+
+`--routes` 读取数组，每行包含 `question_id`、`island`、从零开始的 `position_index`、`heading_deg` 和 `actions`。逐题改试其他候选时使用新的输出目录。候选清单和路线重放均输出到本机。正式题目的模型和提示词调整仍只使用开发住宅。[开发验证与批量坐标结果](../logs/2026-11-30-hm3d-start-protocol.md)
