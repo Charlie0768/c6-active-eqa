@@ -1770,6 +1770,82 @@
       "navigation_island": 0,
       "seed": 2122083692,
       "heading_deg": 0
+    },
+    "dev_2d0b6748-bc9d-405a-ad38-6d6711162211": {
+      "scene_id": "tQ5s4ShP627",
+      "status": "verified_development_evidence",
+      "position_xyz": [
+        -8.847401619,
+        0.10557794570922852,
+        3.6130683422
+      ],
+      "rotation_wxyz": [
+        1.0,
+        0,
+        0.0,
+        0
+      ],
+      "navigation_island": 1,
+      "heading_deg": 0,
+      "source": "Manually selected pose for development evidence reachability",
+      "initial_rgb_sha256": "8837220d9fa3c1f489e219b64af211b8f941bb4123daef08b889061e8d823917"
+    },
+    "dev_cf5eb398-f811-4345-9f0f-77c72bdcfbf9": {
+      "scene_id": "tQ5s4ShP627",
+      "status": "verified_development_evidence",
+      "position_xyz": [
+        -6.6671676636,
+        0.10557794570922852,
+        4.0821938515
+      ],
+      "rotation_wxyz": [
+        1.0,
+        0,
+        0.0,
+        0
+      ],
+      "navigation_island": 1,
+      "heading_deg": 0,
+      "source": "Manually selected pose for development evidence reachability",
+      "initial_rgb_sha256": "cae6c2b6fa7441831afa5d87771bd02853bfb8b840b649804f4868febe9f93da"
+    },
+    "dev_72529064-198f-4cbc-800d-2e5a2476d5c3": {
+      "scene_id": "tQ5s4ShP627",
+      "status": "verified_development_evidence",
+      "position_xyz": [
+        -10.7620515823,
+        0.10557794570922852,
+        0.8653771877
+      ],
+      "rotation_wxyz": [
+        -0.7071067811865475,
+        0,
+        0.7071067811865476,
+        0
+      ],
+      "navigation_island": 1,
+      "heading_deg": 270,
+      "source": "Manually selected pose for development evidence reachability",
+      "initial_rgb_sha256": "61667999eb863370baf571f4fef885481175b6b19cb8d73374769e9f70ef5bad"
+    },
+    "dev_9d8ffc3b-4f98-4bc2-8fd3-ce696223c7c9": {
+      "scene_id": "tQ5s4ShP627",
+      "status": "verified_development_evidence",
+      "position_xyz": [
+        -2.0760746717,
+        0.10557794570922852,
+        2.5837997198
+      ],
+      "rotation_wxyz": [
+        0.7071067811865476,
+        0,
+        0.7071067811865475,
+        0
+      ],
+      "navigation_island": 1,
+      "heading_deg": 90,
+      "source": "Manually selected pose for development evidence reachability",
+      "initial_rgb_sha256": "4dc89051d6dccb49bb101ebbc81d53988bb1ca6e5e60b6b7508396bda6bad886"
     }
   },
   "questions": [
@@ -1913,9 +1989,24 @@
       "category": "functional reasoning",
       "split": "development",
       "selection": "primary",
-      "start_id": "navmesh_2d0b6748-bc9d-405a-ad38-6d6711162211",
-      "start_status": "verified_navmesh_candidate_pending_evidence",
-      "planned_candidate_seed": 1265104467
+      "start_id": "dev_2d0b6748-bc9d-405a-ad38-6d6711162211",
+      "start_status": "verified_development_evidence",
+      "planned_candidate_seed": 1265104467,
+      "offline_evidence_route": {
+        "actions": [
+          "RotateRight",
+          "MoveAhead",
+          "MoveAhead"
+        ],
+        "evidence_step": 3,
+        "evidence_rgb_sha256": "f43721afb0369aad7250160dd313dfb2c19dc814f6066aaf5f25f17951a96ade",
+        "evidence_note": "White hand towel on a ring beside the bathroom counter and sink.",
+        "collision_count": 0
+      },
+      "seeded_candidate_review": {
+        "start_id": "navmesh_2d0b6748-bc9d-405a-ad38-6d6711162211",
+        "result": "no_sufficient_evidence_in_attempted_route"
+      }
     },
     {
       "question_id": "cf5eb398-f811-4345-9f0f-77c72bdcfbf9",
@@ -1925,9 +2016,24 @@
       "category": "functional reasoning",
       "split": "development",
       "selection": "primary",
-      "start_id": "navmesh_cf5eb398-f811-4345-9f0f-77c72bdcfbf9",
-      "start_status": "verified_navmesh_candidate_pending_evidence",
-      "planned_candidate_seed": 778757787
+      "start_id": "dev_cf5eb398-f811-4345-9f0f-77c72bdcfbf9",
+      "start_status": "verified_development_evidence",
+      "planned_candidate_seed": 778757787,
+      "offline_evidence_route": {
+        "actions": [
+          "RotateRight",
+          "MoveAhead",
+          "MoveAhead"
+        ],
+        "evidence_step": 3,
+        "evidence_rgb_sha256": "35888747ecec0ca7bfcabeb6cf4fefc9f2821367dec029820342a1d226f33a68",
+        "evidence_note": "Blue towel draped over the top edge of the glass shower partition.",
+        "collision_count": 0
+      },
+      "seeded_candidate_review": {
+        "start_id": "navmesh_cf5eb398-f811-4345-9f0f-77c72bdcfbf9",
+        "result": "confirmed_view_on_disconnected_island"
+      }
     },
     {
       "question_id": "72529064-198f-4cbc-800d-2e5a2476d5c3",
@@ -1937,9 +2043,25 @@
       "category": "object localization",
       "split": "development",
       "selection": "primary",
-      "start_id": "navmesh_72529064-198f-4cbc-800d-2e5a2476d5c3",
-      "start_status": "verified_navmesh_candidate_pending_evidence",
-      "planned_candidate_seed": 336724189
+      "start_id": "dev_72529064-198f-4cbc-800d-2e5a2476d5c3",
+      "start_status": "verified_development_evidence",
+      "planned_candidate_seed": 336724189,
+      "offline_evidence_route": {
+        "actions": [
+          "RotateRight",
+          "MoveAhead",
+          "MoveAhead",
+          "MoveAhead"
+        ],
+        "evidence_step": 1,
+        "evidence_rgb_sha256": "d8b0856bcec1c10648e37276b00c672e4461623d9e827f13a59c262ba2900efd",
+        "evidence_note": "Wire crate by the window under the spiral staircase.",
+        "collision_count": 0
+      },
+      "seeded_candidate_review": {
+        "start_id": "navmesh_72529064-198f-4cbc-800d-2e5a2476d5c3",
+        "result": "confirmed_view_on_disconnected_island"
+      }
     },
     {
       "question_id": "9d8ffc3b-4f98-4bc2-8fd3-ce696223c7c9",
@@ -1949,9 +2071,25 @@
       "category": "world knowledge",
       "split": "development",
       "selection": "primary",
-      "start_id": "navmesh_9d8ffc3b-4f98-4bc2-8fd3-ce696223c7c9",
-      "start_status": "verified_navmesh_candidate_pending_evidence",
-      "planned_candidate_seed": 760649031
+      "start_id": "dev_9d8ffc3b-4f98-4bc2-8fd3-ce696223c7c9",
+      "start_status": "verified_development_evidence",
+      "planned_candidate_seed": 760649031,
+      "offline_evidence_route": {
+        "actions": [
+          "RotateRight",
+          "MoveAhead",
+          "MoveAhead",
+          "MoveAhead"
+        ],
+        "evidence_step": 4,
+        "evidence_rgb_sha256": "c42deb593079734b3d05db3ee18d2ae059fdb441aac5d724390839219010737e",
+        "evidence_note": "Donald Duck depiction on the dollar-bill artwork just right of the bedroom TV.",
+        "collision_count": 0
+      },
+      "seeded_candidate_review": {
+        "start_id": "navmesh_9d8ffc3b-4f98-4bc2-8fd3-ce696223c7c9",
+        "result": "confirmed_view_on_disconnected_island"
+      }
     },
     {
       "question_id": "d0165de2-29aa-44d1-8689-ff13cd573c79",

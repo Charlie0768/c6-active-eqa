@@ -66,7 +66,9 @@ def register_scene(scene, questions, poses, staging):
             "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
             "navigation_island": island, "seed": seed, "heading_deg": heading,
         }
-        question.update(start_id=pose_id, start_status=status)
+        # Reimporting assets should preserve a separately reviewed development start.
+        if question.get("start_id") in (None, pose_id):
+            question.update(start_id=pose_id, start_status=status)
     scene.update(asset_status="local_validated_navmesh", basis_glb_sha256=sha256_file(glb),
                  navmesh_sha256=sha256_file(navmesh))
 
