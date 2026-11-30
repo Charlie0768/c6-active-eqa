@@ -1,0 +1,1046 @@
+{
+  "schema_version": 1,
+  "release": "hm3d-test-v1",
+  "split": "test",
+  "episode_plan_sha256": "bba0ade4f9bada29b734ac2dc22b66f3f7bab13296a7722f3c1849be0f5d3b58",
+  "questions_sha256": "a64dd101133213fa3b5ca31e5af8216662471aa34894b443d803f497757557ee",
+  "start_protocol": "hm3d-starts-v1",
+  "habitat_sim_version": "0.3.3",
+  "camera_size_wh": [
+    960,
+    540
+  ],
+  "camera_height_m": 1.5,
+  "active_action_budget": 20,
+  "move_ahead_m": 0.25,
+  "turn_degrees": 90,
+  "question_count": 59,
+  "primary_to_reserve": {
+    "025257b6-8b7e-4f6f-aacc-1788069cbfad": "3a803472-47cd-4903-8380-d0b00efbbf08",
+    "342c93cd-36bf-41fb-bd2c-1abec03ec5a8": "991967d0-f7ba-4b8e-af60-16c7b9ca00a5",
+    "4af07938-5cb6-4784-922d-893dc57ca225": "bb1f77da-2f24-45e4-af20-10d82c300c06"
+  },
+  "omitted_without_replacement": [
+    "c694295d-cc6c-4469-93ec-51ea0420d389"
+  ],
+  "scenes": {
+    "HaxA7YrQdEC": {
+      "basis_glb": "data/raw/route-a/minival/00801-HaxA7YrQdEC/HaxA7YrQdEC.basis.glb",
+      "basis_glb_sha256": "679be1b01ba8d36814bdba813e76290fde57ba7a2b4d10e320e0322e55ed9959",
+      "navmesh": "data/raw/route-a/minival/00801-HaxA7YrQdEC/HaxA7YrQdEC.basis.navmesh",
+      "navmesh_sha256": "88874654683fd94ad173eddf3fabdfc1fb9031d4080b9f6f079c9db381b288ce"
+    },
+    "wcojb4TFT35": {
+      "basis_glb": "data/raw/route-a/minival/00802-wcojb4TFT35/wcojb4TFT35.basis.glb",
+      "basis_glb_sha256": "075e243b372458df4055a55e27c93885ba44ae8c36b4bc4446e0393c60c14540",
+      "navmesh": "data/raw/route-a/minival/00802-wcojb4TFT35/wcojb4TFT35.basis.navmesh",
+      "navmesh_sha256": "ae5ddd8ca77480eea3c401059844ae1ccc42d9cce75770a25b0d79b02d077232"
+    },
+    "SUHsP6z2gcJ": {
+      "basis_glb": "data/raw/route-a/minival/00805-SUHsP6z2gcJ/SUHsP6z2gcJ.basis.glb",
+      "basis_glb_sha256": "dda6c21dcc5293f854e0dd894b3bad61c5ac35d755ac0ea45d44798ac660c4d0",
+      "navmesh": "data/raw/route-a/minival/00805-SUHsP6z2gcJ/SUHsP6z2gcJ.basis.navmesh",
+      "navmesh_sha256": "d5065d8e879c7acf7be9efd21068e61683035c0e86ec675407cbb2f3422d5f00"
+    },
+    "rsggHU7g7dh": {
+      "basis_glb": "data/raw/route-a/minival/00807-rsggHU7g7dh/rsggHU7g7dh.basis.glb",
+      "basis_glb_sha256": "9c00b155e3c7951d0c08aafb6f55c3ce4c9a31459fd0479b1de780830b6a8e54",
+      "navmesh": "data/raw/route-a/minival/00807-rsggHU7g7dh/rsggHU7g7dh.basis.navmesh",
+      "navmesh_sha256": "dccaa0687808f9b67bcd94a9a2651a244e7c3f3b4e696e0f4feb5ca8ec72c883"
+    },
+    "y9hTuugGdiq": {
+      "basis_glb": "data/raw/route-a/minival/00808-y9hTuugGdiq/y9hTuugGdiq.basis.glb",
+      "basis_glb_sha256": "67a188a10c8d664b454e20fbf631613500b982ec742a211e0c577cab6aeaf418",
+      "navmesh": "data/raw/route-a/minival/00808-y9hTuugGdiq/y9hTuugGdiq.basis.navmesh",
+      "navmesh_sha256": "c3993658f67b723e6e27a1442178f6cd9bbad050e078c8175770c459abc0067e"
+    },
+    "Qpor2mEya8F": {
+      "basis_glb": "data/raw/route-a/minival/00809-Qpor2mEya8F/Qpor2mEya8F.basis.glb",
+      "basis_glb_sha256": "a1946751b3901d9927a03f7c472c7cfb43aca21f65bd2fa3e178249ad6f27b74",
+      "navmesh": "data/raw/route-a/minival/00809-Qpor2mEya8F/Qpor2mEya8F.basis.navmesh",
+      "navmesh_sha256": "461549b64b075ad393aa46de3b9e66dba550082cdf6bfc2ab2710178107f647a"
+    }
+  },
+  "start_poses": {
+    "minival_HaxA7YrQdEC_i00_p05_h090": {
+      "scene_id": "HaxA7YrQdEC",
+      "position_xyz": [
+        5.449085712432861,
+        3.051248073577881,
+        5.590241432189941
+      ],
+      "rotation_wxyz": [
+        0.7071067690849304,
+        0.0,
+        0.7071067690849304,
+        0.0
+      ],
+      "navigation_island": 0,
+      "initial_rgb_sha256": "939c62d74bf658a1ac4718e512bf7b5a36b785deb6e5d4fa22e2030a7f1df435"
+    },
+    "minival_HaxA7YrQdEC_i00_p12_h000": {
+      "scene_id": "HaxA7YrQdEC",
+      "position_xyz": [
+        -4.642035961151123,
+        3.051248073577881,
+        2.806518793106079
+      ],
+      "rotation_wxyz": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "navigation_island": 0,
+      "initial_rgb_sha256": "acb1aea21e76b70c6d97ed867458f29006829bac6c11dc37215722ffe272ce77"
+    },
+    "minival_HaxA7YrQdEC_i00_p08_h000": {
+      "scene_id": "HaxA7YrQdEC",
+      "position_xyz": [
+        2.753751516342163,
+        0.0512479692697525,
+        0.5294879078865051
+      ],
+      "rotation_wxyz": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "navigation_island": 0,
+      "initial_rgb_sha256": "304ac5347f0298ed1f791f7f41a1eacac61a98597cb3b66b0109e104a17a9351"
+    },
+    "minival_HaxA7YrQdEC_i00_p00_h090": {
+      "scene_id": "HaxA7YrQdEC",
+      "position_xyz": [
+        0.03133375570178032,
+        0.0512479692697525,
+        3.333683490753174
+      ],
+      "rotation_wxyz": [
+        0.7071067690849304,
+        0.0,
+        0.7071067690849304,
+        0.0
+      ],
+      "navigation_island": 0,
+      "initial_rgb_sha256": "9cd1513e6375a475f029779eccbb4082dfdb25e9151944f3508cfebf8723ad2a"
+    },
+    "minival_HaxA7YrQdEC_i00_p08_h090": {
+      "scene_id": "HaxA7YrQdEC",
+      "position_xyz": [
+        2.753751516342163,
+        0.0512479692697525,
+        0.5294879078865051
+      ],
+      "rotation_wxyz": [
+        0.7071067690849304,
+        0.0,
+        0.7071067690849304,
+        0.0
+      ],
+      "navigation_island": 0,
+      "initial_rgb_sha256": "94df21f01ad0bfcc28460d5029d394bd7e647904d46d0a4efb1c0fd7a3dd5aef"
+    },
+    "minival_HaxA7YrQdEC_i00_p11_h000": {
+      "scene_id": "HaxA7YrQdEC",
+      "position_xyz": [
+        -1.9026999473571777,
+        0.0512479692697525,
+        -0.40626198053359985
+      ],
+      "rotation_wxyz": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "navigation_island": 0,
+      "initial_rgb_sha256": "55cf471ac842e8acfd3865f5bdbdedf84bc5c8389669285218db330102dfe94b"
+    },
+    "minival_wcojb4TFT35_i01_p03_h000": {
+      "scene_id": "wcojb4TFT35",
+      "position_xyz": [
+        -2.5595388412475586,
+        0.024863749742507935,
+        -13.518075942993164
+      ],
+      "rotation_wxyz": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "navigation_island": 1,
+      "initial_rgb_sha256": "4ed2cc58621bd1294d6dd01cc2032c81d00f7f7df15d4909192b28fe37e92db4"
+    },
+    "minival_wcojb4TFT35_i01_p00_h180": {
+      "scene_id": "wcojb4TFT35",
+      "position_xyz": [
+        0.7406770586967468,
+        -0.2050800323486328,
+        -13.9675931930542
+      ],
+      "rotation_wxyz": [
+        6.123234262925839e-17,
+        0.0,
+        1.0,
+        0.0
+      ],
+      "navigation_island": 1,
+      "initial_rgb_sha256": "d948845dd1add2e0e37af8fa905d8040b4aa52f4076c3af016b69a765e300e97"
+    },
+    "minival_wcojb4TFT35_i01_p01_h090": {
+      "scene_id": "wcojb4TFT35",
+      "position_xyz": [
+        6.5373406410217285,
+        -0.2050800323486328,
+        -13.371695518493652
+      ],
+      "rotation_wxyz": [
+        0.7071067690849304,
+        0.0,
+        0.7071067690849304,
+        0.0
+      ],
+      "navigation_island": 1,
+      "initial_rgb_sha256": "dc1a9ad0c6465f766b1ebac57febbca4ad9310c7de1cee06c10a8c962844f602"
+    },
+    "minival_wcojb4TFT35_i01_p00_h090": {
+      "scene_id": "wcojb4TFT35",
+      "position_xyz": [
+        0.7406770586967468,
+        -0.2050800323486328,
+        -13.9675931930542
+      ],
+      "rotation_wxyz": [
+        0.7071067690849304,
+        0.0,
+        0.7071067690849304,
+        0.0
+      ],
+      "navigation_island": 1,
+      "initial_rgb_sha256": "8e35f831a38745e4930dc7323fb347dba3369a7326076bd129ffba7c201512c3"
+    },
+    "minival_wcojb4TFT35_i01_p02_h000": {
+      "scene_id": "wcojb4TFT35",
+      "position_xyz": [
+        -2.778400421142578,
+        -0.39627623558044434,
+        -16.570064544677734
+      ],
+      "rotation_wxyz": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "navigation_island": 1,
+      "initial_rgb_sha256": "11e0de958fe84689b03dd76ddc088cdbfef7c72204b1fbf36bda8452b2b102fa"
+    },
+    "minival_wcojb4TFT35_i01_p00_h000": {
+      "scene_id": "wcojb4TFT35",
+      "position_xyz": [
+        0.7406770586967468,
+        -0.2050800323486328,
+        -13.9675931930542
+      ],
+      "rotation_wxyz": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "navigation_island": 1,
+      "initial_rgb_sha256": "5b7275fd5266df60f3f346eb0b498e1dff4c6ce50ca87dd9c17ff175d9874137"
+    },
+    "minival_SUHsP6z2gcJ_i00_p05_h000": {
+      "scene_id": "SUHsP6z2gcJ",
+      "position_xyz": [
+        3.1183693408966064,
+        0.1239565908908844,
+        1.49653160572052
+      ],
+      "rotation_wxyz": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "navigation_island": 0,
+      "initial_rgb_sha256": "6dd567ebdb77b751a6f91675f72766536d7039db0346b699f30a9a0dc5115f68"
+    },
+    "minival_SUHsP6z2gcJ_i00_p22_h090": {
+      "scene_id": "SUHsP6z2gcJ",
+      "position_xyz": [
+        4.994203090667725,
+        0.1239565908908844,
+        3.587129831314087
+      ],
+      "rotation_wxyz": [
+        0.7071067690849304,
+        0.0,
+        0.7071067690849304,
+        0.0
+      ],
+      "navigation_island": 0,
+      "initial_rgb_sha256": "5fc326303bfe30f6f7b65afb41b44ebca2a8529376fae96c09c0fcc47af6d4ac"
+    },
+    "minival_SUHsP6z2gcJ_i00_p09_h000": {
+      "scene_id": "SUHsP6z2gcJ",
+      "position_xyz": [
+        3.2707901000976562,
+        0.1239565908908844,
+        -3.809840202331543
+      ],
+      "rotation_wxyz": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "navigation_island": 0,
+      "initial_rgb_sha256": "ba73c9aa530a7220e6b4284b16c0c985e98ca4dcf4fae473ddc07ab540bab74a"
+    },
+    "minival_SUHsP6z2gcJ_i00_p00_h000": {
+      "scene_id": "SUHsP6z2gcJ",
+      "position_xyz": [
+        2.674161195755005,
+        0.1239565908908844,
+        -9.3074312210083
+      ],
+      "rotation_wxyz": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "navigation_island": 0,
+      "initial_rgb_sha256": "e0db4f7d26d2ac6571b2e87d6f3123f3b6ba101ec93828730d9632417b37fe88"
+    },
+    "minival_SUHsP6z2gcJ_i00_p11_h000": {
+      "scene_id": "SUHsP6z2gcJ",
+      "position_xyz": [
+        7.264969825744629,
+        0.1239565908908844,
+        2.3604753017425537
+      ],
+      "rotation_wxyz": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "navigation_island": 0,
+      "initial_rgb_sha256": "34b69323d07428d367eee8f1d5e052cec321cc9be63d51b114a364ebcdb3f8a8"
+    },
+    "minival_SUHsP6z2gcJ_i00_p01_h090": {
+      "scene_id": "SUHsP6z2gcJ",
+      "position_xyz": [
+        10.179631233215332,
+        0.1239565908908844,
+        6.816087245941162
+      ],
+      "rotation_wxyz": [
+        0.7071067690849304,
+        0.0,
+        0.7071067690849304,
+        0.0
+      ],
+      "navigation_island": 0,
+      "initial_rgb_sha256": "7ffc3f6396d654b8b20910437ff923f0d53b5987c2163bfb2790241e413c3938"
+    },
+    "minival_rsggHU7g7dh_i00_p10_h000": {
+      "scene_id": "rsggHU7g7dh",
+      "position_xyz": [
+        -6.3534417152404785,
+        0.006790876388549805,
+        5.337908744812012
+      ],
+      "rotation_wxyz": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "navigation_island": 0,
+      "initial_rgb_sha256": "6dca14842932ba9ff22bd264775fb140b4d0a9317e7affc93c9fb2c0621a319c"
+    },
+    "minival_rsggHU7g7dh_i00_p18_h000": {
+      "scene_id": "rsggHU7g7dh",
+      "position_xyz": [
+        -10.171178817749023,
+        0.12355975806713104,
+        7.1503143310546875
+      ],
+      "rotation_wxyz": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "navigation_island": 0,
+      "initial_rgb_sha256": "20901abd2767c66ed0910e898b08e0dc56de09aa2d1daa06eb68fbc1c203c435"
+    },
+    "minival_rsggHU7g7dh_i00_p09_h000": {
+      "scene_id": "rsggHU7g7dh",
+      "position_xyz": [
+        -9.893258094787598,
+        0.11714981496334076,
+        -3.386622905731201
+      ],
+      "rotation_wxyz": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "navigation_island": 0,
+      "initial_rgb_sha256": "363524490c0323f919a616169f6b7585833f62a3da7cef881523efd08b0310c0"
+    },
+    "minival_rsggHU7g7dh_i00_p17_h000": {
+      "scene_id": "rsggHU7g7dh",
+      "position_xyz": [
+        -6.709877014160156,
+        0.006790876388549805,
+        0.6141750812530518
+      ],
+      "rotation_wxyz": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "navigation_island": 0,
+      "initial_rgb_sha256": "c00a019f55b4393b233c88598a93eab3d2240e935189cdce4e6d347beafb6aae"
+    },
+    "minival_rsggHU7g7dh_i00_p04_h000": {
+      "scene_id": "rsggHU7g7dh",
+      "position_xyz": [
+        -11.220968246459961,
+        0.006790876388549805,
+        2.3163461685180664
+      ],
+      "rotation_wxyz": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "navigation_island": 0,
+      "initial_rgb_sha256": "49dc5843d9b2786f23e288f597b9005eedf0e33a8b0ee47876f7b1e0b8a5615b"
+    },
+    "minival_y9hTuugGdiq_i00_p02_h000": {
+      "scene_id": "y9hTuugGdiq",
+      "position_xyz": [
+        7.5647053718566895,
+        0.06139063835144043,
+        4.264484405517578
+      ],
+      "rotation_wxyz": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "navigation_island": 0,
+      "initial_rgb_sha256": "2ce884241f0a5330855f75dbf1ccb85c90d9e4525f6178fa2bfbf635603c50d2"
+    },
+    "minival_y9hTuugGdiq_i00_p16_h000": {
+      "scene_id": "y9hTuugGdiq",
+      "position_xyz": [
+        2.5644309520721436,
+        3.2613906860351562,
+        1.6869062185287476
+      ],
+      "rotation_wxyz": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "navigation_island": 0,
+      "initial_rgb_sha256": "289733af50fb7455961ea6bc2d794334fb96c6ccf95527b66a1633899baade19"
+    },
+    "minival_y9hTuugGdiq_i00_p08_h000": {
+      "scene_id": "y9hTuugGdiq",
+      "position_xyz": [
+        -0.3144413232803345,
+        0.06139063835144043,
+        2.63736891746521
+      ],
+      "rotation_wxyz": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "navigation_island": 0,
+      "initial_rgb_sha256": "ab6270c7d52fa73024535fc35f54befcb270f3bfc38fefebabe4db514db53a91"
+    },
+    "minival_y9hTuugGdiq_i00_p11_h000": {
+      "scene_id": "y9hTuugGdiq",
+      "position_xyz": [
+        -2.907683849334717,
+        0.06139063835144043,
+        -0.05643981695175171
+      ],
+      "rotation_wxyz": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "navigation_island": 0,
+      "initial_rgb_sha256": "b2317412dba97a385c5c04a08881515fd06b9b3ba458fdca9fb20659177bbad6"
+    },
+    "minival_y9hTuugGdiq_i00_p19_h000": {
+      "scene_id": "y9hTuugGdiq",
+      "position_xyz": [
+        -5.024517059326172,
+        0.06139063835144043,
+        2.2412519454956055
+      ],
+      "rotation_wxyz": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "navigation_island": 0,
+      "initial_rgb_sha256": "224fb782f3057a6ca728c361ab048570788c1639969167367bd074bcb1b93bb8"
+    },
+    "minival_y9hTuugGdiq_i00_p09_h000": {
+      "scene_id": "y9hTuugGdiq",
+      "position_xyz": [
+        3.9618356227874756,
+        0.06139063835144043,
+        2.0579373836517334
+      ],
+      "rotation_wxyz": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "navigation_island": 0,
+      "initial_rgb_sha256": "1fd84bd9d2a0c261fabf2f7dcf112daa186ae1b2a86163158ecb3d22ea87a23c"
+    },
+    "minival_y9hTuugGdiq_i00_p19_h090": {
+      "scene_id": "y9hTuugGdiq",
+      "position_xyz": [
+        -5.024517059326172,
+        0.06139063835144043,
+        2.2412519454956055
+      ],
+      "rotation_wxyz": [
+        0.7071067690849304,
+        0.0,
+        0.7071067690849304,
+        0.0
+      ],
+      "navigation_island": 0,
+      "initial_rgb_sha256": "8384c9da9afe14b2d4d0bae4a441630b1d31bf64db0e9b83c4bccb59ecf8b61b"
+    },
+    "minival_y9hTuugGdiq_i00_p14_h090": {
+      "scene_id": "y9hTuugGdiq",
+      "position_xyz": [
+        3.1815991401672363,
+        0.06139063835144043,
+        5.52001953125
+      ],
+      "rotation_wxyz": [
+        0.7071067690849304,
+        0.0,
+        0.7071067690849304,
+        0.0
+      ],
+      "navigation_island": 0,
+      "initial_rgb_sha256": "228754f614a888ce51f7fbd74370c2e69925a9bfd712af78f0e27e438b710842"
+    },
+    "minival_Qpor2mEya8F_i00_p14_h000": {
+      "scene_id": "Qpor2mEya8F",
+      "position_xyz": [
+        5.299239635467529,
+        0.10094380378723145,
+        -0.9762609601020813
+      ],
+      "rotation_wxyz": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "navigation_island": 0,
+      "initial_rgb_sha256": "8993836b754235b7d8ae9f12b0613ef06a4b0024c714aa1fd2c2231d0ce0c11d"
+    },
+    "minival_Qpor2mEya8F_i00_p04_h000": {
+      "scene_id": "Qpor2mEya8F",
+      "position_xyz": [
+        7.921910285949707,
+        -2.8990561962127686,
+        -0.46340882778167725
+      ],
+      "rotation_wxyz": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "navigation_island": 0,
+      "initial_rgb_sha256": "f35c5eb0b8b0cf96143debaf57de7dd5fc3ee0385589b73db311ec695daa21de"
+    },
+    "minival_Qpor2mEya8F_i00_p10_h000": {
+      "scene_id": "Qpor2mEya8F",
+      "position_xyz": [
+        4.372321128845215,
+        0.10094380378723145,
+        -6.028472900390625
+      ],
+      "rotation_wxyz": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "navigation_island": 0,
+      "initial_rgb_sha256": "72b1da20ca74c75b1bf35b3f0fa9de0366f653bd5d8413634bd94c97825df16f"
+    },
+    "minival_Qpor2mEya8F_i00_p14_h090": {
+      "scene_id": "Qpor2mEya8F",
+      "position_xyz": [
+        5.299239635467529,
+        0.10094380378723145,
+        -0.9762609601020813
+      ],
+      "rotation_wxyz": [
+        0.7071067690849304,
+        0.0,
+        0.7071067690849304,
+        0.0
+      ],
+      "navigation_island": 0,
+      "initial_rgb_sha256": "d4d623fa66bd807b1964805be3a297915f4ad970bb8f174c53dc842a25a4a177"
+    },
+    "minival_Qpor2mEya8F_i00_p09_h000": {
+      "scene_id": "Qpor2mEya8F",
+      "position_xyz": [
+        2.2818048000335693,
+        -2.8990561962127686,
+        -2.179819345474243
+      ],
+      "rotation_wxyz": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "navigation_island": 0,
+      "initial_rgb_sha256": "a7f1f544f33d52b0618f587715e321f0b6905a20f59844fa13f64d1dbf492a1a"
+    },
+    "minival_Qpor2mEya8F_i00_p23_h000": {
+      "scene_id": "Qpor2mEya8F",
+      "position_xyz": [
+        1.4684220552444458,
+        0.10094380378723145,
+        -3.4270167350769043
+      ],
+      "rotation_wxyz": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "navigation_island": 0,
+      "initial_rgb_sha256": "23513260bdee04882ea103527721a65233cddcf272ab0d3b3f6ac727c54b4c02"
+    },
+    "minival_Qpor2mEya8F_i00_p11_h000": {
+      "scene_id": "Qpor2mEya8F",
+      "position_xyz": [
+        8.392937660217285,
+        0.10094380378723145,
+        3.603118419647217
+      ],
+      "rotation_wxyz": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "navigation_island": 0,
+      "initial_rgb_sha256": "f1cfc265c765c92cb45f92a3a7af91134ba2992eb054b0cc281402f2a956c449"
+    },
+    "minival_Qpor2mEya8F_i00_p15_h090": {
+      "scene_id": "Qpor2mEya8F",
+      "position_xyz": [
+        11.329428672790527,
+        0.10094380378723145,
+        0.43699705600738525
+      ],
+      "rotation_wxyz": [
+        0.7071067690849304,
+        0.0,
+        0.7071067690849304,
+        0.0
+      ],
+      "navigation_island": 0,
+      "initial_rgb_sha256": "ae18d887dbd4e19f9a981a794ecf9ba0a7413a63de7e7e1cc56251485c877557"
+    }
+  },
+  "episodes": [
+    {
+      "question_id": "086a7ecf-f4d3-450a-a66b-9fa62d5a86e2",
+      "scene_id": "HaxA7YrQdEC",
+      "question": "what color is the cushion in the study room in the above floor?",
+      "start_id": "minival_HaxA7YrQdEC_i00_p05_h090"
+    },
+    {
+      "question_id": "41db3bb6-0bb5-4fcb-95b1-f19a32be4184",
+      "scene_id": "HaxA7YrQdEC",
+      "question": "where is the lamp that is switched on?",
+      "start_id": "minival_HaxA7YrQdEC_i00_p12_h000"
+    },
+    {
+      "question_id": "4ccfd8a6-60ef-47ed-8de1-22943b1b4d49",
+      "scene_id": "HaxA7YrQdEC",
+      "question": "where is the black bowl?",
+      "start_id": "minival_HaxA7YrQdEC_i00_p08_h000"
+    },
+    {
+      "question_id": "bd986065-2260-46f7-9d14-cf97cd2d166c",
+      "scene_id": "HaxA7YrQdEC",
+      "question": "what is on top of the cabinet in the above floor?",
+      "start_id": "minival_HaxA7YrQdEC_i00_p12_h000"
+    },
+    {
+      "question_id": "2998f70d-5600-47bf-865d-1b9366ef4fde",
+      "scene_id": "HaxA7YrQdEC",
+      "question": "is the outside home door open or closed?",
+      "start_id": "minival_HaxA7YrQdEC_i00_p00_h090"
+    },
+    {
+      "question_id": "f6451097-63c6-4229-818a-f734043d6ece",
+      "scene_id": "HaxA7YrQdEC",
+      "question": "is the lamp in the living room on or off?",
+      "start_id": "minival_HaxA7YrQdEC_i00_p08_h090"
+    },
+    {
+      "question_id": "e66d55ce-24a5-46c9-8ad3-f9ebf9f7447d",
+      "scene_id": "HaxA7YrQdEC",
+      "question": "how can I clean up smoke from kitchen?",
+      "start_id": "minival_HaxA7YrQdEC_i00_p11_h000"
+    },
+    {
+      "question_id": "438e8c6f-f27d-4d3d-b13d-6f41c2981c2a",
+      "scene_id": "wcojb4TFT35",
+      "question": "What material is the floor?",
+      "start_id": "minival_wcojb4TFT35_i01_p03_h000"
+    },
+    {
+      "question_id": "a86ef102-5500-4fbf-8fae-cdbeb20a3b7b",
+      "scene_id": "wcojb4TFT35",
+      "question": "What color is the car?",
+      "start_id": "minival_wcojb4TFT35_i01_p00_h180"
+    },
+    {
+      "question_id": "6fddec60-f221-4944-88c3-a132dfbfd1ed",
+      "scene_id": "wcojb4TFT35",
+      "question": "What can I use to keep drinks cold at a picnic?",
+      "start_id": "minival_wcojb4TFT35_i01_p01_h090"
+    },
+    {
+      "question_id": "87019892-7a7f-4ce0-b1e6-4c0d6e87b90a",
+      "scene_id": "wcojb4TFT35",
+      "question": "What can I use to water my plants?",
+      "start_id": "minival_wcojb4TFT35_i01_p00_h090"
+    },
+    {
+      "question_id": "28ea4932-55bf-44b3-9a48-73fde896b8ce",
+      "scene_id": "wcojb4TFT35",
+      "question": "Where is the garage opener?",
+      "start_id": "minival_wcojb4TFT35_i01_p00_h090"
+    },
+    {
+      "question_id": "30d3104b-cc05-4860-83e8-255fe8311662",
+      "scene_id": "wcojb4TFT35",
+      "question": "Where is the broom?",
+      "start_id": "minival_wcojb4TFT35_i01_p02_h000"
+    },
+    {
+      "question_id": "564d876c-44f1-4915-8d4b-ab5a7728494f",
+      "scene_id": "wcojb4TFT35",
+      "question": "What is the green object in the left of the garage?",
+      "start_id": "minival_wcojb4TFT35_i01_p02_h000"
+    },
+    {
+      "question_id": "35bfcf60-4227-4bbb-9213-e1bf643b2325",
+      "scene_id": "wcojb4TFT35",
+      "question": "Is the garbage bin open?",
+      "start_id": "minival_wcojb4TFT35_i01_p00_h000"
+    },
+    {
+      "question_id": "9b4a7fbb-680d-4e39-8d60-7b1e521f3108",
+      "scene_id": "wcojb4TFT35",
+      "question": "What is on the top shelf to the right side of the garage?",
+      "start_id": "minival_wcojb4TFT35_i01_p02_h000"
+    },
+    {
+      "question_id": "3a803472-47cd-4903-8380-d0b00efbbf08",
+      "scene_id": "wcojb4TFT35",
+      "question": "Is the house doorway open or closed?q",
+      "start_id": "minival_wcojb4TFT35_i01_p00_h090"
+    },
+    {
+      "question_id": "57c11c60-479e-4bb6-9c10-c90c58debc10",
+      "scene_id": "SUHsP6z2gcJ",
+      "question": "what color is the bed runner",
+      "start_id": "minival_SUHsP6z2gcJ_i00_p05_h000"
+    },
+    {
+      "question_id": "70171ebf-b936-472c-98c3-304797f083a4",
+      "scene_id": "SUHsP6z2gcJ",
+      "question": "what color is the drawer in the bedroom",
+      "start_id": "minival_SUHsP6z2gcJ_i00_p22_h090"
+    },
+    {
+      "question_id": "2227a360-4f65-4264-a786-a8490625f380",
+      "scene_id": "SUHsP6z2gcJ",
+      "question": "how can I warm up dinner?",
+      "start_id": "minival_SUHsP6z2gcJ_i00_p09_h000"
+    },
+    {
+      "question_id": "4a9fea90-ee47-4be9-a926-670af52f9618",
+      "scene_id": "SUHsP6z2gcJ",
+      "question": "how can I increase airflow in the bedroom ",
+      "start_id": "minival_SUHsP6z2gcJ_i00_p00_h000"
+    },
+    {
+      "question_id": "80d2bc54-76b4-452f-881b-5745f6984cbc",
+      "scene_id": "SUHsP6z2gcJ",
+      "question": "where is the bench",
+      "start_id": "minival_SUHsP6z2gcJ_i00_p11_h000"
+    },
+    {
+      "question_id": "d843b020-4415-4efd-95e7-903f96d4eb26",
+      "scene_id": "SUHsP6z2gcJ",
+      "question": "where are chairs to sit",
+      "start_id": "minival_SUHsP6z2gcJ_i00_p01_h090"
+    },
+    {
+      "question_id": "95762878-541e-4f5c-b071-abe79a0393f3",
+      "scene_id": "SUHsP6z2gcJ",
+      "question": "what is on top of the drawer in the bedroom",
+      "start_id": "minival_SUHsP6z2gcJ_i00_p22_h090"
+    },
+    {
+      "question_id": "04fe685f-7463-4b7d-b50e-d45023298212",
+      "scene_id": "SUHsP6z2gcJ",
+      "question": "is the lamp in the bedroom on or off",
+      "start_id": "minival_SUHsP6z2gcJ_i00_p05_h000"
+    },
+    {
+      "question_id": "af709fd8-dca2-4697-9548-07aa9d157d8e",
+      "scene_id": "SUHsP6z2gcJ",
+      "question": "is there an area between the beds to place a glass of water",
+      "start_id": "minival_SUHsP6z2gcJ_i00_p05_h000"
+    },
+    {
+      "question_id": "991967d0-f7ba-4b8e-af60-16c7b9ca00a5",
+      "scene_id": "SUHsP6z2gcJ",
+      "question": "what is the pink object on the bed",
+      "start_id": "minival_SUHsP6z2gcJ_i00_p05_h000"
+    },
+    {
+      "question_id": "36ad6cce-7cd1-429e-b75a-581dc6849603",
+      "scene_id": "rsggHU7g7dh",
+      "question": "What color is the trim around the mirror?",
+      "start_id": "minival_rsggHU7g7dh_i00_p10_h000"
+    },
+    {
+      "question_id": "6bff2ba3-5b68-4d77-a302-1640cc06dd15",
+      "scene_id": "rsggHU7g7dh",
+      "question": "What color are the kitchen cabinets?",
+      "start_id": "minival_rsggHU7g7dh_i00_p10_h000"
+    },
+    {
+      "question_id": "2c49d6d3-3b48-4680-a32e-2bb32a5af687",
+      "scene_id": "rsggHU7g7dh",
+      "question": "Where can I put my apples?",
+      "start_id": "minival_rsggHU7g7dh_i00_p18_h000"
+    },
+    {
+      "question_id": "8471794d-32cd-4989-8cec-91118eb43b67",
+      "scene_id": "rsggHU7g7dh",
+      "question": "What can I use to check my appearance?",
+      "start_id": "minival_rsggHU7g7dh_i00_p18_h000"
+    },
+    {
+      "question_id": "0f56a54b-eac3-4b98-b118-ddcbac7735e7",
+      "scene_id": "rsggHU7g7dh",
+      "question": "Where is the microwave?",
+      "start_id": "minival_rsggHU7g7dh_i00_p10_h000"
+    },
+    {
+      "question_id": "bfe3dd93-acd5-42ab-a492-f5914c1a3b26",
+      "scene_id": "rsggHU7g7dh",
+      "question": "Where is the red and white checkered rug?",
+      "start_id": "minival_rsggHU7g7dh_i00_p09_h000"
+    },
+    {
+      "question_id": "31561566-4e70-40c7-9c5b-583ddc2d39cf",
+      "scene_id": "rsggHU7g7dh",
+      "question": "What is the blue object above the glass doors?",
+      "start_id": "minival_rsggHU7g7dh_i00_p17_h000"
+    },
+    {
+      "question_id": "4decde3d-5ab8-43db-893c-c3f3f80bcc76",
+      "scene_id": "rsggHU7g7dh",
+      "question": "What is the yellow object hanging on the wall?",
+      "start_id": "minival_rsggHU7g7dh_i00_p17_h000"
+    },
+    {
+      "question_id": "2449be8f-1320-4061-beb0-2797f5766c73",
+      "scene_id": "rsggHU7g7dh",
+      "question": "Are the kitchen bar chairs tucked in?",
+      "start_id": "minival_rsggHU7g7dh_i00_p10_h000"
+    },
+    {
+      "question_id": "6a6a7283-bccc-4923-a843-e0225ad21e3c",
+      "scene_id": "rsggHU7g7dh",
+      "question": "Is there room for more furniture near the kitchen?",
+      "start_id": "minival_rsggHU7g7dh_i00_p04_h000"
+    },
+    {
+      "question_id": "3ba5ff66-1622-4f4e-bc76-8371b1e0e17d",
+      "scene_id": "rsggHU7g7dh",
+      "question": "What kind of numbering does the blue clock use?",
+      "start_id": "minival_rsggHU7g7dh_i00_p04_h000"
+    },
+    {
+      "question_id": "55f022a0-2bd2-410b-9323-e077908a55d2",
+      "scene_id": "y9hTuugGdiq",
+      "question": "What color are the patio chairs?",
+      "start_id": "minival_y9hTuugGdiq_i00_p02_h000"
+    },
+    {
+      "question_id": "e87b90d9-77d5-4f99-b44a-ad1d11480334",
+      "scene_id": "y9hTuugGdiq",
+      "question": "What color is the bed frame?",
+      "start_id": "minival_y9hTuugGdiq_i00_p16_h000"
+    },
+    {
+      "question_id": "da1d2adf-7888-4c94-80d7-b84f09a25682",
+      "scene_id": "y9hTuugGdiq",
+      "question": "Where would the garbage disposal switch be located?",
+      "start_id": "minival_y9hTuugGdiq_i00_p08_h000"
+    },
+    {
+      "question_id": "e5c3d2bd-ef67-46a5-badc-f6c9f1421be2",
+      "scene_id": "y9hTuugGdiq",
+      "question": "If the lights suddenly go out, where should I go to fix it?",
+      "start_id": "minival_y9hTuugGdiq_i00_p11_h000"
+    },
+    {
+      "question_id": "5a8b3936-43e0-4474-ac15-efaf488265a1",
+      "scene_id": "y9hTuugGdiq",
+      "question": "Where is the umbrella?",
+      "start_id": "minival_y9hTuugGdiq_i00_p02_h000"
+    },
+    {
+      "question_id": "b38045c3-cf3d-43e3-8fee-a085b89a4d3a",
+      "scene_id": "y9hTuugGdiq",
+      "question": "Where are the paper towels?",
+      "start_id": "minival_y9hTuugGdiq_i00_p08_h000"
+    },
+    {
+      "question_id": "0cbe9fd8-0b2c-40ce-9e9e-bd883fb7bff5",
+      "scene_id": "y9hTuugGdiq",
+      "question": "What white object can be partially seen in the room across the bedroom? ",
+      "start_id": "minival_y9hTuugGdiq_i00_p19_h000"
+    },
+    {
+      "question_id": "5d538466-397e-4b3b-8d40-d32bc80d5c0b",
+      "scene_id": "y9hTuugGdiq",
+      "question": "What is above the light switch?",
+      "start_id": "minival_y9hTuugGdiq_i00_p11_h000"
+    },
+    {
+      "question_id": "0785d52a-eb84-4159-9aff-54b20f79fa5f",
+      "scene_id": "y9hTuugGdiq",
+      "question": "Are the blinds in the living room all open or all closed?",
+      "start_id": "minival_y9hTuugGdiq_i00_p09_h000"
+    },
+    {
+      "question_id": "bb1f77da-2f24-45e4-af20-10d82c300c06",
+      "scene_id": "y9hTuugGdiq",
+      "question": "Are the drapes in the bedroom open or closed?",
+      "start_id": "minival_y9hTuugGdiq_i00_p19_h090"
+    },
+    {
+      "question_id": "13d097e7-12c7-48e0-92c4-9667fc7f9c60",
+      "scene_id": "y9hTuugGdiq",
+      "question": "Where can I get a drink of water?",
+      "start_id": "minival_y9hTuugGdiq_i00_p14_h090"
+    },
+    {
+      "question_id": "b8ab9833-1dc7-460e-aae8-b6dba755ebb4",
+      "scene_id": "Qpor2mEya8F",
+      "question": "What color are the livingroom curtains?",
+      "start_id": "minival_Qpor2mEya8F_i00_p14_h000"
+    },
+    {
+      "question_id": "daad7b7b-c23c-463b-8786-6ba3492b748d",
+      "scene_id": "Qpor2mEya8F",
+      "question": "What material are the chairs at the downstairs table?",
+      "start_id": "minival_Qpor2mEya8F_i00_p04_h000"
+    },
+    {
+      "question_id": "8e66c38d-8eb3-4b68-babf-78eb561ea94f",
+      "scene_id": "Qpor2mEya8F",
+      "question": "Where can I put my scarf?",
+      "start_id": "minival_Qpor2mEya8F_i00_p10_h000"
+    },
+    {
+      "question_id": "b3ac4009-274c-446e-9fd3-788610d06b86",
+      "scene_id": "Qpor2mEya8F",
+      "question": "Where can I find the time?",
+      "start_id": "minival_Qpor2mEya8F_i00_p14_h090"
+    },
+    {
+      "question_id": "4011b8b7-dc06-4e43-aeeb-6352e5e53dce",
+      "scene_id": "Qpor2mEya8F",
+      "question": "Where is Yahtzee?",
+      "start_id": "minival_Qpor2mEya8F_i00_p09_h000"
+    },
+    {
+      "question_id": "7a6170d0-c07d-4f7a-b6b7-504009ef19eb",
+      "scene_id": "Qpor2mEya8F",
+      "question": "Where is the mortar and pestle?",
+      "start_id": "minival_Qpor2mEya8F_i00_p23_h000"
+    },
+    {
+      "question_id": "3321cf87-c5fe-46cc-90c2-33d114503de6",
+      "scene_id": "Qpor2mEya8F",
+      "question": "What is in the corner of the dining room?",
+      "start_id": "minival_Qpor2mEya8F_i00_p11_h000"
+    },
+    {
+      "question_id": "3c466b52-b0c1-489f-8eec-342e330878ef",
+      "scene_id": "Qpor2mEya8F",
+      "question": "What is above the entry way shelf?",
+      "start_id": "minival_Qpor2mEya8F_i00_p15_h090"
+    },
+    {
+      "question_id": "5172a2f0-1c42-4d88-9342-302199466039",
+      "scene_id": "Qpor2mEya8F",
+      "question": "Are both the dining room table and kitchen counter set?",
+      "start_id": "minival_Qpor2mEya8F_i00_p14_h000"
+    },
+    {
+      "question_id": "1fcfa31c-43d6-4c9a-acb6-21f019956e1c",
+      "scene_id": "Qpor2mEya8F",
+      "question": "Is there space for another pillow on the back of the bench with the coat hangers?",
+      "start_id": "minival_Qpor2mEya8F_i00_p14_h090"
+    }
+  ]
+}

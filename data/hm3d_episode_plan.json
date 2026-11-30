@@ -3041,7 +3041,9 @@
       "start_id": "navmesh_c694295d-cc6c-4469-93ec-51ea0420d389",
       "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 1910220552,
-      "start_review_status": "pending_visual_ambiguity"
+      "start_review_status": "pending_visual_ambiguity",
+      "test_v1_disposition": "excluded_visual_ambiguity",
+      "offline_follow_up_sha256": "6466531b7b452f0e9e46c92f0fac3e9060e5a2519d145a1d87e07dc57f3fdb87"
     },
     {
       "question_id": "e66d55ce-24a5-46c9-8ad3-f9ebf9f7447d",
