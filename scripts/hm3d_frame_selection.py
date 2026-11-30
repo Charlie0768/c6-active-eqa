@@ -102,7 +102,8 @@ def main():
         parser.error("Choose a new report file alongside the original batch")
     batch = json.loads(args.batch.read_text(encoding="utf-8"))
     config = batch["configuration"]
-    if config.get("answer_protocol") != "hm3d-answer-v2" or config.get("frame_selection"):
+    if (config.get("answer_protocol") != "hm3d-answer-v2"
+            or config.get("frame_selection") not in (None, "uniform")):
         parser.error("Expected an original hm3d-answer-v2 batch")
     jobs = prepare_replay(args.batch.parent, batch)
     model_path = args.model.resolve(strict=True)
