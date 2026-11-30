@@ -7,14 +7,14 @@
 | 划分 | 住宅 ID | 场景包状态 | 匹配题数 | 首选 | 备用 |
 | --- | --- | --- | ---: | ---: | ---: |
 | 开发 | `GLAQ4DNUx5U` | 本机已验证 | 11 | 8 | 3 |
-| 开发 | `tQ5s4ShP627` | 待取 minival | 6 | 4 | 2 |
-| 测试 | `HaxA7YrQdEC` | 待取 minival | 8 | 8 | 0 |
-| 测试 | `wcojb4TFT35` | 待取 minival | 13 | 10 | 3 |
-| 测试 | `SUHsP6z2gcJ` | 待取 minival | 13 | 10 | 3 |
-| 测试 | `rsggHU7g7dh` | 待取 minival | 14 | 11 | 3 |
-| 测试 | `y9hTuugGdiq` | 待取 minival | 14 | 11 | 3 |
-| 测试 | `Qpor2mEya8F` | 待取 minival | 12 | 10 | 2 |
-| 总计 | 8 套 | 1 套本机、7 套待取 | 91 | 72 | 19 |
+| 开发 | `tQ5s4ShP627` | 本机已验证 | 6 | 4 | 2 |
+| 测试 | `HaxA7YrQdEC` | 本机已验证 | 8 | 8 | 0 |
+| 测试 | `wcojb4TFT35` | 本机已验证 | 13 | 10 | 3 |
+| 测试 | `SUHsP6z2gcJ` | 本机已验证 | 13 | 10 | 3 |
+| 测试 | `rsggHU7g7dh` | 本机已验证 | 14 | 11 | 3 |
+| 测试 | `y9hTuugGdiq` | 本机已验证 | 14 | 11 | 3 |
+| 测试 | `Qpor2mEya8F` | 本机已验证 | 12 | 10 | 2 |
+| 总计 | 8 套 | 8 套本机 | 91 | 72 | 19 |
 
 历史试过的住宅整体划为开发。额外取题数最少的匹配住宅 `tQ5s4ShP627` 作为第二套开发住宅，这样其他六套仍有 74 道测试候选。本机 8 道首选保留前面实验的题型。其余住宅按公开的 category 轮流各取一道，同一题型按 question ID 字典序，达到该住宅配额后停止。选择时使用题目元数据，答题结果和参考答案仅用于独立评估。备用题随住宅留在同一划分。测试候选需在冻结前完成场景和起点验收。 [OpenEQA 数据说明](https://github.com/facebookresearch/open-eqa/blob/main/data/README.md#hm3d) · [Habitat 官方 minival 场景清单](https://github.com/facebookresearch/habitat-sim/blob/main/DATASETS.md#loading-semantics-for-hm3d)
 
@@ -30,15 +30,21 @@
 | 本机 | 书桌是否整洁 | `study_turn`，实测左转一次 |
 | 本机 | 从餐厅能否与厨房里的人交谈 | `dining_turn`，实测右转一次 |
 | 本机 | 洗衣机上面是什么 | `seed17_smoke` |
-| `tQ5s4ShP627` | 用什么擦洗手台上的洒漏物 | 待场景 |
-| `tQ5s4ShP627` | 毛巾挂在哪，洗完不用走出淋浴间就能拿到 | 待场景 |
-| `tQ5s4ShP627` | 狗晚上睡在哪里 | 待场景 |
-| `tQ5s4ShP627` | 第一间卧室电视旁画中的卡通角色 | 待场景 |
+| `tQ5s4ShP627` | 用什么擦洗手台上的洒漏物 | 已登记候选，待取证验收 |
+| `tQ5s4ShP627` | 毛巾挂在哪，洗完不用走出淋浴间就能拿到 | 已登记候选，待取证验收 |
+| `tQ5s4ShP627` | 狗晚上睡在哪里 | 已登记候选，待取证验收 |
+| `tQ5s4ShP627` | 第一间卧室电视旁画中的卡通角色 | 已登记候选，待取证验收 |
 
 本机共有 4 个已登记的坐标和四元数，导航网格均确认可走。三个新起点已经用 Habitat-Sim 0.3.3 和当前 960×540 配置重放实际转向，四道对应的开发题都有可核对的转向后证据帧。`seed17_smoke` 用于复现既有工程轨迹，这个起点对其他四道首选题的取证距离仍待核。检查图片位于 `runs/2026-11-29-hm3d-episode-plan/`。
 
 ## 资产和起点验收
 
-取 Habitat 版 minival 场景包约 390 MB。解包后以 `data/raw/route-a/minival/008xx-住宅ID/` 为场景目录，逐套核对 `.basis.glb` 和 `.basis.navmesh`，再记录文件哈希。无凭据的限量 HTTP 请求最终返回 HTML，尚未取得场景包。Matterport 的学术权限由有权限的账号申请。 [包清单](https://github.com/matterport/habitat-matterport-3dresearch#-downloading-hm3d-v02) · [访问入口](https://matterport.com/partners/meta)
+2026-11-30 从已开通学术访问的 Matterport 账号下载 Habitat 版 minival 场景包，共 408,944,640 字节。导入清单匹配的 7 套住宅，逐套核对 `.basis.glb`、`.basis.navmesh` 与哈希，并在 Habitat 中实测 960×540 渲染、移动和复位。运行日志在 `runs/2026-11-30-hm3d-minival/`。 [官方包清单](https://github.com/matterport/habitat-matterport-3dresearch#-downloading-hm3d-v02)
 
-OpenEQA 公布的历史位姿链接显示过期，本地 `states.tgz` 是 HTML。若能恢复官方位姿，按场景和题目登记来源与首帧。若采用课程允许的自定义起点，清单已为待取场景的每道题记录由 question ID 导出的固定候选种子。用登记的 navmesh 产生候选点，离线核查能否在 20 步内拍到足以判题的证据，然后为每题冻结位置、朝向、首帧和所用场景版本。B0–B3 共用当题起点。开发调试放在开发住宅，正式测试在冻结后开始。起点和人工证据记录用于环境初始化及离线验收，模型输入沿用 RGB、题干和各策略定义的观察。 [OpenEQA 历史位姿说明](https://github.com/facebookresearch/open-eqa/blob/main/data/README.md#hm3d)
+新增住宅的 80 道题都在各自 navmesh 的最大连通分量生成了可复现候选，坐标和朝向已填入清单。每个坐标都用同一候选种子再采样一次核对；图像和目标证据仍需逐题验收。重新导入时可从项目根目录执行以下命令。
+
+```bash
+runs/habitat-env/bin/python scripts/register_hm3d_minival.py --archive "$HOME/Downloads/hm3d-minival-habitat-v0.2.tar"
+```
+
+OpenEQA 公布的历史位姿链接显示过期，本地 `states.tgz` 是 HTML。若能恢复官方位姿，按场景和题目登记来源与首帧。若采用课程允许的自定义起点，逐题离线核查候选起点能否在 20 步内拍到足以判题的证据，然后冻结位置、朝向、首帧和所用场景版本。B0–B3 共用当题起点。开发调试放在开发住宅，正式测试在冻结后开始。起点和人工证据记录用于环境初始化及离线验收，模型输入沿用 RGB、题干和各策略定义的观察。 [OpenEQA 历史位姿说明](https://github.com/facebookresearch/open-eqa/blob/main/data/README.md#hm3d)

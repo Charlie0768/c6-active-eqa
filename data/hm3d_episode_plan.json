@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "status": "candidate_plan_pending_asset_and_episode_validation",
+  "status": "assets_validated_pending_episode_evidence_validation",
   "sources": {
     "questions": "data/raw/route-a/open-eqa-v0.json",
     "questions_sha256": "a64dd101133213fa3b5ca31e5af8216662471aa34894b443d803f497757557ee",
@@ -60,11 +60,11 @@
       "scene_id": "tQ5s4ShP627",
       "split": "development",
       "package": "minival",
-      "asset_status": "pending_download",
+      "asset_status": "local_validated_navmesh",
       "basis_glb": "data/raw/route-a/minival/00806-tQ5s4ShP627/tQ5s4ShP627.basis.glb",
       "navmesh": "data/raw/route-a/minival/00806-tQ5s4ShP627/tQ5s4ShP627.basis.navmesh",
-      "basis_glb_sha256": null,
-      "navmesh_sha256": null,
+      "basis_glb_sha256": "81c42f0e2d6a471643107682c3673588dd34c523891f1a341d62c0809542f532",
+      "navmesh_sha256": "dcfa4ec162273edd7e1529bb580aaf49b4d05f1bfa9e694ae89e54ec664b4310",
       "question_count": 6,
       "primary_count": 4,
       "reserve_count": 2
@@ -73,11 +73,11 @@
       "scene_id": "HaxA7YrQdEC",
       "split": "test",
       "package": "minival",
-      "asset_status": "pending_download",
+      "asset_status": "local_validated_navmesh",
       "basis_glb": "data/raw/route-a/minival/00801-HaxA7YrQdEC/HaxA7YrQdEC.basis.glb",
       "navmesh": "data/raw/route-a/minival/00801-HaxA7YrQdEC/HaxA7YrQdEC.basis.navmesh",
-      "basis_glb_sha256": null,
-      "navmesh_sha256": null,
+      "basis_glb_sha256": "679be1b01ba8d36814bdba813e76290fde57ba7a2b4d10e320e0322e55ed9959",
+      "navmesh_sha256": "88874654683fd94ad173eddf3fabdfc1fb9031d4080b9f6f079c9db381b288ce",
       "question_count": 8,
       "primary_count": 8,
       "reserve_count": 0
@@ -86,11 +86,11 @@
       "scene_id": "wcojb4TFT35",
       "split": "test",
       "package": "minival",
-      "asset_status": "pending_download",
+      "asset_status": "local_validated_navmesh",
       "basis_glb": "data/raw/route-a/minival/00802-wcojb4TFT35/wcojb4TFT35.basis.glb",
       "navmesh": "data/raw/route-a/minival/00802-wcojb4TFT35/wcojb4TFT35.basis.navmesh",
-      "basis_glb_sha256": null,
-      "navmesh_sha256": null,
+      "basis_glb_sha256": "075e243b372458df4055a55e27c93885ba44ae8c36b4bc4446e0393c60c14540",
+      "navmesh_sha256": "ae5ddd8ca77480eea3c401059844ae1ccc42d9cce75770a25b0d79b02d077232",
       "question_count": 13,
       "primary_count": 10,
       "reserve_count": 3
@@ -99,11 +99,11 @@
       "scene_id": "SUHsP6z2gcJ",
       "split": "test",
       "package": "minival",
-      "asset_status": "pending_download",
+      "asset_status": "local_validated_navmesh",
       "basis_glb": "data/raw/route-a/minival/00805-SUHsP6z2gcJ/SUHsP6z2gcJ.basis.glb",
       "navmesh": "data/raw/route-a/minival/00805-SUHsP6z2gcJ/SUHsP6z2gcJ.basis.navmesh",
-      "basis_glb_sha256": null,
-      "navmesh_sha256": null,
+      "basis_glb_sha256": "dda6c21dcc5293f854e0dd894b3bad61c5ac35d755ac0ea45d44798ac660c4d0",
+      "navmesh_sha256": "d5065d8e879c7acf7be9efd21068e61683035c0e86ec675407cbb2f3422d5f00",
       "question_count": 13,
       "primary_count": 10,
       "reserve_count": 3
@@ -112,11 +112,11 @@
       "scene_id": "rsggHU7g7dh",
       "split": "test",
       "package": "minival",
-      "asset_status": "pending_download",
+      "asset_status": "local_validated_navmesh",
       "basis_glb": "data/raw/route-a/minival/00807-rsggHU7g7dh/rsggHU7g7dh.basis.glb",
       "navmesh": "data/raw/route-a/minival/00807-rsggHU7g7dh/rsggHU7g7dh.basis.navmesh",
-      "basis_glb_sha256": null,
-      "navmesh_sha256": null,
+      "basis_glb_sha256": "9c00b155e3c7951d0c08aafb6f55c3ce4c9a31459fd0479b1de780830b6a8e54",
+      "navmesh_sha256": "dccaa0687808f9b67bcd94a9a2651a244e7c3f3b4e696e0f4feb5ca8ec72c883",
       "question_count": 14,
       "primary_count": 11,
       "reserve_count": 3
@@ -125,11 +125,11 @@
       "scene_id": "y9hTuugGdiq",
       "split": "test",
       "package": "minival",
-      "asset_status": "pending_download",
+      "asset_status": "local_validated_navmesh",
       "basis_glb": "data/raw/route-a/minival/00808-y9hTuugGdiq/y9hTuugGdiq.basis.glb",
       "navmesh": "data/raw/route-a/minival/00808-y9hTuugGdiq/y9hTuugGdiq.basis.navmesh",
-      "basis_glb_sha256": null,
-      "navmesh_sha256": null,
+      "basis_glb_sha256": "67a188a10c8d664b454e20fbf631613500b982ec742a211e0c577cab6aeaf418",
+      "navmesh_sha256": "c3993658f67b723e6e27a1442178f6cd9bbad050e078c8175770c459abc0067e",
       "question_count": 14,
       "primary_count": 11,
       "reserve_count": 3
@@ -138,11 +138,11 @@
       "scene_id": "Qpor2mEya8F",
       "split": "test",
       "package": "minival",
-      "asset_status": "pending_download",
+      "asset_status": "local_validated_navmesh",
       "basis_glb": "data/raw/route-a/minival/00809-Qpor2mEya8F/Qpor2mEya8F.basis.glb",
       "navmesh": "data/raw/route-a/minival/00809-Qpor2mEya8F/Qpor2mEya8F.basis.navmesh",
-      "basis_glb_sha256": null,
-      "navmesh_sha256": null,
+      "basis_glb_sha256": "a1946751b3901d9927a03f7c472c7cfb43aca21f65bd2fa3e178249ad6f27b74",
+      "navmesh_sha256": "461549b64b075ad393aa46de3b9e66dba550082cdf6bfc2ab2710178107f647a",
       "question_count": 12,
       "primary_count": 10,
       "reserve_count": 2
@@ -250,6 +250,1526 @@
         "local_evidence_rgb": "runs/2026-11-29-hm3d-episode-plan/bathroom_turn-1.png",
         "evidence_rgb_sha256": "5bfa13892618deba7c67bfd2ca438cccf5db04070ade3e2952917f333a6a7fc0"
       }
+    },
+    "navmesh_2d0b6748-bc9d-405a-ad38-6d6711162211": {
+      "scene_id": "tQ5s4ShP627",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        -9.190285682678223,
+        -3.294421911239624,
+        2.5961246490478516
+      ],
+      "rotation_wxyz": [
+        -0.7071067811865475,
+        0,
+        0.7071067811865476,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 3,
+      "seed": 1265104467,
+      "heading_deg": 270
+    },
+    "navmesh_cf5eb398-f811-4345-9f0f-77c72bdcfbf9": {
+      "scene_id": "tQ5s4ShP627",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        -2.4534502029418945,
+        -3.294421911239624,
+        4.192911148071289
+      ],
+      "rotation_wxyz": [
+        -0.7071067811865475,
+        0,
+        0.7071067811865476,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 3,
+      "seed": 778757787,
+      "heading_deg": 270
+    },
+    "navmesh_72529064-198f-4cbc-800d-2e5a2476d5c3": {
+      "scene_id": "tQ5s4ShP627",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        -9.557716369628906,
+        -3.294421911239624,
+        -1.319328784942627
+      ],
+      "rotation_wxyz": [
+        0.7071067811865476,
+        0,
+        0.7071067811865475,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 3,
+      "seed": 336724189,
+      "heading_deg": 90
+    },
+    "navmesh_9d8ffc3b-4f98-4bc2-8fd3-ce696223c7c9": {
+      "scene_id": "tQ5s4ShP627",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        -4.053567409515381,
+        -3.294421911239624,
+        -0.3361544907093048
+      ],
+      "rotation_wxyz": [
+        -0.7071067811865475,
+        0,
+        0.7071067811865476,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 3,
+      "seed": 760649031,
+      "heading_deg": 270
+    },
+    "navmesh_d0165de2-29aa-44d1-8689-ff13cd573c79": {
+      "scene_id": "tQ5s4ShP627",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        -8.655346870422363,
+        -3.294421911239624,
+        4.02816915512085
+      ],
+      "rotation_wxyz": [
+        -0.7071067811865475,
+        0,
+        0.7071067811865476,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 3,
+      "seed": 1765099763,
+      "heading_deg": 270
+    },
+    "navmesh_ab1701f5-085c-48e4-aaba-06c23409d3e2": {
+      "scene_id": "tQ5s4ShP627",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        -9.699758529663086,
+        -3.294421911239624,
+        4.017689228057861
+      ],
+      "rotation_wxyz": [
+        0.7071067811865476,
+        0,
+        0.7071067811865475,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 3,
+      "seed": 1908719809,
+      "heading_deg": 90
+    },
+    "navmesh_086a7ecf-f4d3-450a-a66b-9fa62d5a86e2": {
+      "scene_id": "HaxA7YrQdEC",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        -7.145814895629883,
+        3.051248073577881,
+        2.5024197101593018
+      ],
+      "rotation_wxyz": [
+        6.123233995736766e-17,
+        0,
+        1.0,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 0,
+      "seed": 719879518,
+      "heading_deg": 180
+    },
+    "navmesh_41db3bb6-0bb5-4fcb-95b1-f19a32be4184": {
+      "scene_id": "HaxA7YrQdEC",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        7.856740951538086,
+        0.0512479692697525,
+        1.0026651620864868
+      ],
+      "rotation_wxyz": [
+        1.0,
+        0,
+        0.0,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 0,
+      "seed": 1918981544,
+      "heading_deg": 0
+    },
+    "navmesh_4ccfd8a6-60ef-47ed-8de1-22943b1b4d49": {
+      "scene_id": "HaxA7YrQdEC",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        6.877470016479492,
+        0.0512479692697525,
+        3.945373058319092
+      ],
+      "rotation_wxyz": [
+        6.123233995736766e-17,
+        0,
+        1.0,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 0,
+      "seed": 852368186,
+      "heading_deg": 180
+    },
+    "navmesh_bd986065-2260-46f7-9d14-cf97cd2d166c": {
+      "scene_id": "HaxA7YrQdEC",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        -0.3317798972129822,
+        3.051248073577881,
+        3.0033226013183594
+      ],
+      "rotation_wxyz": [
+        -0.7071067811865475,
+        0,
+        0.7071067811865476,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 0,
+      "seed": 230623855,
+      "heading_deg": 270
+    },
+    "navmesh_2998f70d-5600-47bf-865d-1b9366ef4fde": {
+      "scene_id": "HaxA7YrQdEC",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        3.6488964557647705,
+        1.6512479782104492,
+        5.611276149749756
+      ],
+      "rotation_wxyz": [
+        -0.7071067811865475,
+        0,
+        0.7071067811865476,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 0,
+      "seed": 1560038087,
+      "heading_deg": 270
+    },
+    "navmesh_f6451097-63c6-4229-818a-f734043d6ece": {
+      "scene_id": "HaxA7YrQdEC",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        4.883213043212891,
+        0.0512479692697525,
+        -0.5278230309486389
+      ],
+      "rotation_wxyz": [
+        0.7071067811865476,
+        0,
+        0.7071067811865475,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 0,
+      "seed": 157882953,
+      "heading_deg": 90
+    },
+    "navmesh_c694295d-cc6c-4469-93ec-51ea0420d389": {
+      "scene_id": "HaxA7YrQdEC",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        5.469410419464111,
+        0.0512479692697525,
+        1.3405718803405762
+      ],
+      "rotation_wxyz": [
+        1.0,
+        0,
+        0.0,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 0,
+      "seed": 1910220552,
+      "heading_deg": 0
+    },
+    "navmesh_e66d55ce-24a5-46c9-8ad3-f9ebf9f7447d": {
+      "scene_id": "HaxA7YrQdEC",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        6.885509014129639,
+        0.0512479692697525,
+        3.4664671421051025
+      ],
+      "rotation_wxyz": [
+        0.7071067811865476,
+        0,
+        0.7071067811865475,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 0,
+      "seed": 1408550961,
+      "heading_deg": 90
+    },
+    "navmesh_438e8c6f-f27d-4d3d-b13d-6f41c2981c2a": {
+      "scene_id": "wcojb4TFT35",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        -1.0603244304656982,
+        0.19491982460021973,
+        -2.3692336082458496
+      ],
+      "rotation_wxyz": [
+        6.123233995736766e-17,
+        0,
+        1.0,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 2,
+      "seed": 898347414,
+      "heading_deg": 180
+    },
+    "navmesh_a86ef102-5500-4fbf-8fae-cdbeb20a3b7b": {
+      "scene_id": "wcojb4TFT35",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        -0.22195914387702942,
+        0.19491982460021973,
+        -0.0033100489526987076
+      ],
+      "rotation_wxyz": [
+        0.7071067811865476,
+        0,
+        0.7071067811865475,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 2,
+      "seed": 1764450957,
+      "heading_deg": 90
+    },
+    "navmesh_6fddec60-f221-4944-88c3-a132dfbfd1ed": {
+      "scene_id": "wcojb4TFT35",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        -1.5111132860183716,
+        -0.005079984664916992,
+        -6.601681232452393
+      ],
+      "rotation_wxyz": [
+        6.123233995736766e-17,
+        0,
+        1.0,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 2,
+      "seed": 2139679950,
+      "heading_deg": 180
+    },
+    "navmesh_87019892-7a7f-4ce0-b1e6-4c0d6e87b90a": {
+      "scene_id": "wcojb4TFT35",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        -1.1482462882995605,
+        -0.005079984664916992,
+        -9.086368560791016
+      ],
+      "rotation_wxyz": [
+        1.0,
+        0,
+        0.0,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 2,
+      "seed": 1851124616,
+      "heading_deg": 0
+    },
+    "navmesh_28ea4932-55bf-44b3-9a48-73fde896b8ce": {
+      "scene_id": "wcojb4TFT35",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        -0.8332662582397461,
+        0.19491982460021973,
+        -0.4781469404697418
+      ],
+      "rotation_wxyz": [
+        6.123233995736766e-17,
+        0,
+        1.0,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 2,
+      "seed": 1494938430,
+      "heading_deg": 180
+    },
+    "navmesh_30d3104b-cc05-4860-83e8-255fe8311662": {
+      "scene_id": "wcojb4TFT35",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        0.8289719223976135,
+        -0.005079984664916992,
+        -6.962960243225098
+      ],
+      "rotation_wxyz": [
+        0.7071067811865476,
+        0,
+        0.7071067811865475,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 2,
+      "seed": 1535182237,
+      "heading_deg": 90
+    },
+    "navmesh_564d876c-44f1-4915-8d4b-ab5a7728494f": {
+      "scene_id": "wcojb4TFT35",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        -2.001765727996826,
+        -0.005079984664916992,
+        -8.911966323852539
+      ],
+      "rotation_wxyz": [
+        6.123233995736766e-17,
+        0,
+        1.0,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 2,
+      "seed": 1438317606,
+      "heading_deg": 180
+    },
+    "navmesh_35bfcf60-4227-4bbb-9213-e1bf643b2325": {
+      "scene_id": "wcojb4TFT35",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        -0.7393864989280701,
+        0.19528231024742126,
+        -3.5955748558044434
+      ],
+      "rotation_wxyz": [
+        -0.7071067811865475,
+        0,
+        0.7071067811865476,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 2,
+      "seed": 1426635367,
+      "heading_deg": 270
+    },
+    "navmesh_9b4a7fbb-680d-4e39-8d60-7b1e521f3108": {
+      "scene_id": "wcojb4TFT35",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        -1.2685458660125732,
+        -0.005079984664916992,
+        -7.271914482116699
+      ],
+      "rotation_wxyz": [
+        -0.7071067811865475,
+        0,
+        0.7071067811865476,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 2,
+      "seed": 625624575,
+      "heading_deg": 270
+    },
+    "navmesh_025257b6-8b7e-4f6f-aacc-1788069cbfad": {
+      "scene_id": "wcojb4TFT35",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        -2.1937034130096436,
+        0.2181045114994049,
+        -3.41550874710083
+      ],
+      "rotation_wxyz": [
+        6.123233995736766e-17,
+        0,
+        1.0,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 2,
+      "seed": 2001647606,
+      "heading_deg": 180
+    },
+    "navmesh_77c6644e-6018-4ef3-a683-276d3d2af67f": {
+      "scene_id": "wcojb4TFT35",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        1.557743787765503,
+        0.19491982460021973,
+        -10.653192520141602
+      ],
+      "rotation_wxyz": [
+        0.7071067811865476,
+        0,
+        0.7071067811865475,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 2,
+      "seed": 43946065,
+      "heading_deg": 90
+    },
+    "navmesh_3a803472-47cd-4903-8380-d0b00efbbf08": {
+      "scene_id": "wcojb4TFT35",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        -3.167196035385132,
+        0.0002127140760421753,
+        -9.474665641784668
+      ],
+      "rotation_wxyz": [
+        -0.7071067811865475,
+        0,
+        0.7071067811865476,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 2,
+      "seed": 1849731071,
+      "heading_deg": 270
+    },
+    "navmesh_7f15d867-8ba6-47fa-9bca-9d9ae64046b7": {
+      "scene_id": "wcojb4TFT35",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        1.7247322797775269,
+        0.19491982460021973,
+        -12.490137100219727
+      ],
+      "rotation_wxyz": [
+        1.0,
+        0,
+        0.0,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 2,
+      "seed": 310486876,
+      "heading_deg": 0
+    },
+    "navmesh_57c11c60-479e-4bb6-9c10-c90c58debc10": {
+      "scene_id": "SUHsP6z2gcJ",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        -1.9647331237792969,
+        0.1239565908908844,
+        -4.800468921661377
+      ],
+      "rotation_wxyz": [
+        0.7071067811865476,
+        0,
+        0.7071067811865475,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 0,
+      "seed": 126050553,
+      "heading_deg": 90
+    },
+    "navmesh_70171ebf-b936-472c-98c3-304797f083a4": {
+      "scene_id": "SUHsP6z2gcJ",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        9.435970306396484,
+        0.1239565908908844,
+        -8.226105690002441
+      ],
+      "rotation_wxyz": [
+        0.7071067811865476,
+        0,
+        0.7071067811865475,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 0,
+      "seed": 1426170101,
+      "heading_deg": 90
+    },
+    "navmesh_2227a360-4f65-4264-a786-a8490625f380": {
+      "scene_id": "SUHsP6z2gcJ",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        7.950943470001221,
+        0.1239565908908844,
+        2.419353485107422
+      ],
+      "rotation_wxyz": [
+        0.7071067811865476,
+        0,
+        0.7071067811865475,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 0,
+      "seed": 604965245,
+      "heading_deg": 90
+    },
+    "navmesh_4a9fea90-ee47-4be9-a926-670af52f9618": {
+      "scene_id": "SUHsP6z2gcJ",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        8.611700057983398,
+        0.1239565908908844,
+        5.658369064331055
+      ],
+      "rotation_wxyz": [
+        -0.7071067811865475,
+        0,
+        0.7071067811865476,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 0,
+      "seed": 2036278227,
+      "heading_deg": 270
+    },
+    "navmesh_80d2bc54-76b4-452f-881b-5745f6984cbc": {
+      "scene_id": "SUHsP6z2gcJ",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        -0.9474525451660156,
+        0.1239565908908844,
+        -0.18562676012516022
+      ],
+      "rotation_wxyz": [
+        0.7071067811865476,
+        0,
+        0.7071067811865475,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 0,
+      "seed": 2113683573,
+      "heading_deg": 90
+    },
+    "navmesh_d843b020-4415-4efd-95e7-903f96d4eb26": {
+      "scene_id": "SUHsP6z2gcJ",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        8.825441360473633,
+        0.1239565908908844,
+        -3.6734066009521484
+      ],
+      "rotation_wxyz": [
+        6.123233995736766e-17,
+        0,
+        1.0,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 0,
+      "seed": 1714294566,
+      "heading_deg": 180
+    },
+    "navmesh_95762878-541e-4f5c-b071-abe79a0393f3": {
+      "scene_id": "SUHsP6z2gcJ",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        2.797048807144165,
+        0.1239565908908844,
+        0.8603019118309021
+      ],
+      "rotation_wxyz": [
+        1.0,
+        0,
+        0.0,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 0,
+      "seed": 268406092,
+      "heading_deg": 0
+    },
+    "navmesh_04fe685f-7463-4b7d-b50e-d45023298212": {
+      "scene_id": "SUHsP6z2gcJ",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        6.7344770431518555,
+        0.1239565908908844,
+        4.9319233894348145
+      ],
+      "rotation_wxyz": [
+        1.0,
+        0,
+        0.0,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 0,
+      "seed": 671530208,
+      "heading_deg": 0
+    },
+    "navmesh_af709fd8-dca2-4697-9548-07aa9d157d8e": {
+      "scene_id": "SUHsP6z2gcJ",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        10.482436180114746,
+        0.1239565908908844,
+        -0.2065437287092209
+      ],
+      "rotation_wxyz": [
+        1.0,
+        0,
+        0.0,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 0,
+      "seed": 345226700,
+      "heading_deg": 0
+    },
+    "navmesh_342c93cd-36bf-41fb-bd2c-1abec03ec5a8": {
+      "scene_id": "SUHsP6z2gcJ",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        2.1372056007385254,
+        0.1239565908908844,
+        2.6668741703033447
+      ],
+      "rotation_wxyz": [
+        0.7071067811865476,
+        0,
+        0.7071067811865475,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 0,
+      "seed": 786482277,
+      "heading_deg": 90
+    },
+    "navmesh_991967d0-f7ba-4b8e-af60-16c7b9ca00a5": {
+      "scene_id": "SUHsP6z2gcJ",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        2.362396240234375,
+        0.1239565908908844,
+        -2.2789626121520996
+      ],
+      "rotation_wxyz": [
+        0.7071067811865476,
+        0,
+        0.7071067811865475,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 0,
+      "seed": 1889133605,
+      "heading_deg": 90
+    },
+    "navmesh_297ec2f6-52fe-4dd2-a325-587510d53de7": {
+      "scene_id": "SUHsP6z2gcJ",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        11.113892555236816,
+        0.1239565908908844,
+        4.140384197235107
+      ],
+      "rotation_wxyz": [
+        -0.7071067811865475,
+        0,
+        0.7071067811865476,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 0,
+      "seed": 1103643227,
+      "heading_deg": 270
+    },
+    "navmesh_a4d9802f-5339-4b61-8c9a-42256441b86d": {
+      "scene_id": "SUHsP6z2gcJ",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        -1.1669450998306274,
+        0.1239565908908844,
+        -0.28736644983291626
+      ],
+      "rotation_wxyz": [
+        1.0,
+        0,
+        0.0,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 0,
+      "seed": 1159345264,
+      "heading_deg": 0
+    },
+    "navmesh_36ad6cce-7cd1-429e-b75a-581dc6849603": {
+      "scene_id": "rsggHU7g7dh",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        -7.906338214874268,
+        0.006790876388549805,
+        5.699296474456787
+      ],
+      "rotation_wxyz": [
+        -0.7071067811865475,
+        0,
+        0.7071067811865476,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 0,
+      "seed": 1705564639,
+      "heading_deg": 270
+    },
+    "navmesh_6bff2ba3-5b68-4d77-a302-1640cc06dd15": {
+      "scene_id": "rsggHU7g7dh",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        -1.1742641925811768,
+        0.20679080486297607,
+        2.3851423263549805
+      ],
+      "rotation_wxyz": [
+        6.123233995736766e-17,
+        0,
+        1.0,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 0,
+      "seed": 1893706946,
+      "heading_deg": 180
+    },
+    "navmesh_2c49d6d3-3b48-4680-a32e-2bb32a5af687": {
+      "scene_id": "rsggHU7g7dh",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        -9.818547248840332,
+        0.006790876388549805,
+        3.0922279357910156
+      ],
+      "rotation_wxyz": [
+        1.0,
+        0,
+        0.0,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 0,
+      "seed": 1809010472,
+      "heading_deg": 0
+    },
+    "navmesh_8471794d-32cd-4989-8cec-91118eb43b67": {
+      "scene_id": "rsggHU7g7dh",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        -3.4116640090942383,
+        0.15380841493606567,
+        8.117591857910156
+      ],
+      "rotation_wxyz": [
+        6.123233995736766e-17,
+        0,
+        1.0,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 0,
+      "seed": 951255978,
+      "heading_deg": 180
+    },
+    "navmesh_0f56a54b-eac3-4b98-b118-ddcbac7735e7": {
+      "scene_id": "rsggHU7g7dh",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        0.35430005192756653,
+        0.19333580136299133,
+        -0.12987293303012848
+      ],
+      "rotation_wxyz": [
+        0.7071067811865476,
+        0,
+        0.7071067811865475,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 0,
+      "seed": 2091505777,
+      "heading_deg": 90
+    },
+    "navmesh_bfe3dd93-acd5-42ab-a492-f5914c1a3b26": {
+      "scene_id": "rsggHU7g7dh",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        -9.254558563232422,
+        0.10342423617839813,
+        -2.4471826553344727
+      ],
+      "rotation_wxyz": [
+        1.0,
+        0,
+        0.0,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 0,
+      "seed": 1260451372,
+      "heading_deg": 0
+    },
+    "navmesh_31561566-4e70-40c7-9c5b-583ddc2d39cf": {
+      "scene_id": "rsggHU7g7dh",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        -10.858179092407227,
+        0.006790876388549805,
+        -1.276383399963379
+      ],
+      "rotation_wxyz": [
+        6.123233995736766e-17,
+        0,
+        1.0,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 0,
+      "seed": 469714086,
+      "heading_deg": 180
+    },
+    "navmesh_4decde3d-5ab8-43db-893c-c3f3f80bcc76": {
+      "scene_id": "rsggHU7g7dh",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        -5.806851387023926,
+        0.006790876388549805,
+        4.324941635131836
+      ],
+      "rotation_wxyz": [
+        6.123233995736766e-17,
+        0,
+        1.0,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 0,
+      "seed": 892237130,
+      "heading_deg": 180
+    },
+    "navmesh_2449be8f-1320-4061-beb0-2797f5766c73": {
+      "scene_id": "rsggHU7g7dh",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        7.68733024597168,
+        0.0628889799118042,
+        2.9141077995300293
+      ],
+      "rotation_wxyz": [
+        -0.7071067811865475,
+        0,
+        0.7071067811865476,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 0,
+      "seed": 1881593923,
+      "heading_deg": 270
+    },
+    "navmesh_6a6a7283-bccc-4923-a843-e0225ad21e3c": {
+      "scene_id": "rsggHU7g7dh",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        -1.1758376359939575,
+        -0.19320917129516602,
+        -7.394654273986816
+      ],
+      "rotation_wxyz": [
+        0.7071067811865476,
+        0,
+        0.7071067811865475,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 0,
+      "seed": 694867265,
+      "heading_deg": 90
+    },
+    "navmesh_3ba5ff66-1622-4f4e-bc76-8371b1e0e17d": {
+      "scene_id": "rsggHU7g7dh",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        -7.234816551208496,
+        0.006790876388549805,
+        7.907077789306641
+      ],
+      "rotation_wxyz": [
+        0.7071067811865476,
+        0,
+        0.7071067811865475,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 0,
+      "seed": 1458538165,
+      "heading_deg": 90
+    },
+    "navmesh_b1146a3a-444b-4c57-9975-d4367b7ae0d6": {
+      "scene_id": "rsggHU7g7dh",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        2.6831514835357666,
+        0.20679080486297607,
+        4.35191535949707
+      ],
+      "rotation_wxyz": [
+        6.123233995736766e-17,
+        0,
+        1.0,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 0,
+      "seed": 1354488350,
+      "heading_deg": 180
+    },
+    "navmesh_99afbf6e-0b35-4228-8676-dca7c7709a23": {
+      "scene_id": "rsggHU7g7dh",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        -7.611039161682129,
+        0.006790876388549805,
+        11.1048002243042
+      ],
+      "rotation_wxyz": [
+        0.7071067811865476,
+        0,
+        0.7071067811865475,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 0,
+      "seed": 2135532201,
+      "heading_deg": 90
+    },
+    "navmesh_d5b18be3-2d0c-4653-9706-7c33159de7a9": {
+      "scene_id": "rsggHU7g7dh",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        -2.635319471359253,
+        0.4067908525466919,
+        -2.0919928550720215
+      ],
+      "rotation_wxyz": [
+        6.123233995736766e-17,
+        0,
+        1.0,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 0,
+      "seed": 1850561982,
+      "heading_deg": 180
+    },
+    "navmesh_55f022a0-2bd2-410b-9323-e077908a55d2": {
+      "scene_id": "y9hTuugGdiq",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        0.7757389545440674,
+        3.2613906860351562,
+        2.5050904750823975
+      ],
+      "rotation_wxyz": [
+        1.0,
+        0,
+        0.0,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 0,
+      "seed": 1590304876,
+      "heading_deg": 0
+    },
+    "navmesh_e87b90d9-77d5-4f99-b44a-ad1d11480334": {
+      "scene_id": "y9hTuugGdiq",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        -10.504902839660645,
+        2.8613905906677246,
+        3.2785730361938477
+      ],
+      "rotation_wxyz": [
+        -0.7071067811865475,
+        0,
+        0.7071067811865476,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 0,
+      "seed": 423786423,
+      "heading_deg": 270
+    },
+    "navmesh_da1d2adf-7888-4c94-80d7-b84f09a25682": {
+      "scene_id": "y9hTuugGdiq",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        -11.209506034851074,
+        0.06139063835144043,
+        2.220703125
+      ],
+      "rotation_wxyz": [
+        0.7071067811865476,
+        0,
+        0.7071067811865475,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 0,
+      "seed": 984252497,
+      "heading_deg": 90
+    },
+    "navmesh_e5c3d2bd-ef67-46a5-badc-f6c9f1421be2": {
+      "scene_id": "y9hTuugGdiq",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        2.02150559425354,
+        0.06139063835144043,
+        1.6763187646865845
+      ],
+      "rotation_wxyz": [
+        0.7071067811865476,
+        0,
+        0.7071067811865475,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 0,
+      "seed": 285917377,
+      "heading_deg": 90
+    },
+    "navmesh_5a8b3936-43e0-4474-ac15-efaf488265a1": {
+      "scene_id": "y9hTuugGdiq",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        -10.805590629577637,
+        0.06139063835144043,
+        3.4830546379089355
+      ],
+      "rotation_wxyz": [
+        0.7071067811865476,
+        0,
+        0.7071067811865475,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 0,
+      "seed": 1809123117,
+      "heading_deg": 90
+    },
+    "navmesh_b38045c3-cf3d-43e3-8fee-a085b89a4d3a": {
+      "scene_id": "y9hTuugGdiq",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        -5.904374122619629,
+        2.8613905906677246,
+        2.65718936920166
+      ],
+      "rotation_wxyz": [
+        0.7071067811865476,
+        0,
+        0.7071067811865475,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 0,
+      "seed": 225414121,
+      "heading_deg": 90
+    },
+    "navmesh_0cbe9fd8-0b2c-40ce-9e9e-bd883fb7bff5": {
+      "scene_id": "y9hTuugGdiq",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        2.075129985809326,
+        0.06139063835144043,
+        0.7710683941841125
+      ],
+      "rotation_wxyz": [
+        1.0,
+        0,
+        0.0,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 0,
+      "seed": 451309624,
+      "heading_deg": 0
+    },
+    "navmesh_5d538466-397e-4b3b-8d40-d32bc80d5c0b": {
+      "scene_id": "y9hTuugGdiq",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        -5.0577826499938965,
+        0.06139063835144043,
+        -0.255355566740036
+      ],
+      "rotation_wxyz": [
+        1.0,
+        0,
+        0.0,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 0,
+      "seed": 1672917628,
+      "heading_deg": 0
+    },
+    "navmesh_0785d52a-eb84-4159-9aff-54b20f79fa5f": {
+      "scene_id": "y9hTuugGdiq",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        -1.627912998199463,
+        0.06139063835144043,
+        -0.7092212438583374
+      ],
+      "rotation_wxyz": [
+        0.7071067811865476,
+        0,
+        0.7071067811865475,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 0,
+      "seed": 134125105,
+      "heading_deg": 90
+    },
+    "navmesh_4af07938-5cb6-4784-922d-893dc57ca225": {
+      "scene_id": "y9hTuugGdiq",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        -9.586258888244629,
+        2.8613905906677246,
+        2.232212543487549
+      ],
+      "rotation_wxyz": [
+        -0.7071067811865475,
+        0,
+        0.7071067811865476,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 0,
+      "seed": 288649559,
+      "heading_deg": 270
+    },
+    "navmesh_13d097e7-12c7-48e0-92c4-9667fc7f9c60": {
+      "scene_id": "y9hTuugGdiq",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        -5.905466556549072,
+        2.8613905906677246,
+        3.0661869049072266
+      ],
+      "rotation_wxyz": [
+        0.7071067811865476,
+        0,
+        0.7071067811865475,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 0,
+      "seed": 1796806517,
+      "heading_deg": 90
+    },
+    "navmesh_bb1f77da-2f24-45e4-af20-10d82c300c06": {
+      "scene_id": "y9hTuugGdiq",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        1.2796558141708374,
+        -0.6594680547714233,
+        -0.3900296092033386
+      ],
+      "rotation_wxyz": [
+        0.7071067811865476,
+        0,
+        0.7071067811865475,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 0,
+      "seed": 813779745,
+      "heading_deg": 90
+    },
+    "navmesh_b60453d8-d274-4159-b368-96e8ad66575f": {
+      "scene_id": "y9hTuugGdiq",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        -1.7089961767196655,
+        3.2613906860351562,
+        2.936509609222412
+      ],
+      "rotation_wxyz": [
+        1.0,
+        0,
+        0.0,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 0,
+      "seed": 1463440576,
+      "heading_deg": 0
+    },
+    "navmesh_9d9d4db5-7028-48a6-a62b-e62ec13d0393": {
+      "scene_id": "y9hTuugGdiq",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        2.004906415939331,
+        3.2613906860351562,
+        1.866119623184204
+      ],
+      "rotation_wxyz": [
+        1.0,
+        0,
+        0.0,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 0,
+      "seed": 1343457820,
+      "heading_deg": 0
+    },
+    "navmesh_b8ab9833-1dc7-460e-aae8-b6dba755ebb4": {
+      "scene_id": "Qpor2mEya8F",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        5.140521049499512,
+        0.10094380378723145,
+        -0.8620955348014832
+      ],
+      "rotation_wxyz": [
+        -0.7071067811865475,
+        0,
+        0.7071067811865476,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 0,
+      "seed": 803097663,
+      "heading_deg": 270
+    },
+    "navmesh_daad7b7b-c23c-463b-8786-6ba3492b748d": {
+      "scene_id": "Qpor2mEya8F",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        7.625320911407471,
+        0.10094380378723145,
+        -6.215242862701416
+      ],
+      "rotation_wxyz": [
+        6.123233995736766e-17,
+        0,
+        1.0,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 0,
+      "seed": 92997650,
+      "heading_deg": 180
+    },
+    "navmesh_8e66c38d-8eb3-4b68-babf-78eb561ea94f": {
+      "scene_id": "Qpor2mEya8F",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        3.8596551418304443,
+        0.10094380378723145,
+        -3.7500646114349365
+      ],
+      "rotation_wxyz": [
+        0.7071067811865476,
+        0,
+        0.7071067811865475,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 0,
+      "seed": 634582745,
+      "heading_deg": 90
+    },
+    "navmesh_b3ac4009-274c-446e-9fd3-788610d06b86": {
+      "scene_id": "Qpor2mEya8F",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        13.288002967834473,
+        3.1009440422058105,
+        1.7437267303466797
+      ],
+      "rotation_wxyz": [
+        1.0,
+        0,
+        0.0,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 0,
+      "seed": 886555700,
+      "heading_deg": 0
+    },
+    "navmesh_4011b8b7-dc06-4e43-aeeb-6352e5e53dce": {
+      "scene_id": "Qpor2mEya8F",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        9.980690002441406,
+        3.3009438514709473,
+        2.8588039875030518
+      ],
+      "rotation_wxyz": [
+        1.0,
+        0,
+        0.0,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 0,
+      "seed": 1633431220,
+      "heading_deg": 0
+    },
+    "navmesh_7a6170d0-c07d-4f7a-b6b7-504009ef19eb": {
+      "scene_id": "Qpor2mEya8F",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        3.483258008956909,
+        -2.8990561962127686,
+        2.692610740661621
+      ],
+      "rotation_wxyz": [
+        0.7071067811865476,
+        0,
+        0.7071067811865475,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 0,
+      "seed": 1323457745,
+      "heading_deg": 90
+    },
+    "navmesh_3321cf87-c5fe-46cc-90c2-33d114503de6": {
+      "scene_id": "Qpor2mEya8F",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        10.64371109008789,
+        3.3009438514709473,
+        -3.914881706237793
+      ],
+      "rotation_wxyz": [
+        1.0,
+        0,
+        0.0,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 0,
+      "seed": 1120720180,
+      "heading_deg": 0
+    },
+    "navmesh_3c466b52-b0c1-489f-8eec-342e330878ef": {
+      "scene_id": "Qpor2mEya8F",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        1.4980534315109253,
+        3.259608507156372,
+        3.4183597564697266
+      ],
+      "rotation_wxyz": [
+        6.123233995736766e-17,
+        0,
+        1.0,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 0,
+      "seed": 1733977242,
+      "heading_deg": 180
+    },
+    "navmesh_5172a2f0-1c42-4d88-9342-302199466039": {
+      "scene_id": "Qpor2mEya8F",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        8.659688949584961,
+        -2.8990561962127686,
+        2.736872434616089
+      ],
+      "rotation_wxyz": [
+        -0.7071067811865475,
+        0,
+        0.7071067811865476,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 0,
+      "seed": 1213206103,
+      "heading_deg": 270
+    },
+    "navmesh_1fcfa31c-43d6-4c9a-acb6-21f019956e1c": {
+      "scene_id": "Qpor2mEya8F",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        11.18606948852539,
+        3.3009438514709473,
+        -3.852463483810425
+      ],
+      "rotation_wxyz": [
+        0.7071067811865476,
+        0,
+        0.7071067811865475,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 0,
+      "seed": 1269364909,
+      "heading_deg": 90
+    },
+    "navmesh_fa7906e8-12fb-4511-9b6d-9b514a3e63f9": {
+      "scene_id": "Qpor2mEya8F",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        1.7912412881851196,
+        -2.8990561962127686,
+        -1.38166344165802
+      ],
+      "rotation_wxyz": [
+        0.7071067811865476,
+        0,
+        0.7071067811865475,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 0,
+      "seed": 821503889,
+      "heading_deg": 90
+    },
+    "navmesh_4cae28e3-0192-4460-8f15-293b8e9fa9d3": {
+      "scene_id": "Qpor2mEya8F",
+      "status": "verified_navmesh_candidate_pending_evidence",
+      "position_xyz": [
+        7.669739246368408,
+        -0.8667576313018799,
+        -3.6790623664855957
+      ],
+      "rotation_wxyz": [
+        1.0,
+        0,
+        0.0,
+        0
+      ],
+      "source": "Seeded sample on the largest navmesh island; evidence and initial RGB pending",
+      "navigation_island": 0,
+      "seed": 2122083692,
+      "heading_deg": 0
     }
   },
   "questions": [
@@ -393,8 +1913,8 @@
       "category": "functional reasoning",
       "split": "development",
       "selection": "primary",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_2d0b6748-bc9d-405a-ad38-6d6711162211",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 1265104467
     },
     {
@@ -405,8 +1925,8 @@
       "category": "functional reasoning",
       "split": "development",
       "selection": "primary",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_cf5eb398-f811-4345-9f0f-77c72bdcfbf9",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 778757787
     },
     {
@@ -417,8 +1937,8 @@
       "category": "object localization",
       "split": "development",
       "selection": "primary",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_72529064-198f-4cbc-800d-2e5a2476d5c3",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 336724189
     },
     {
@@ -429,8 +1949,8 @@
       "category": "world knowledge",
       "split": "development",
       "selection": "primary",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_9d8ffc3b-4f98-4bc2-8fd3-ce696223c7c9",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 760649031
     },
     {
@@ -441,8 +1961,8 @@
       "category": "object localization",
       "split": "development",
       "selection": "reserve",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_d0165de2-29aa-44d1-8689-ff13cd573c79",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 1765099763
     },
     {
@@ -453,8 +1973,8 @@
       "category": "world knowledge",
       "split": "development",
       "selection": "reserve",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_ab1701f5-085c-48e4-aaba-06c23409d3e2",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 1908719809
     },
     {
@@ -465,8 +1985,8 @@
       "category": "attribute recognition",
       "split": "test",
       "selection": "primary",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_086a7ecf-f4d3-450a-a66b-9fa62d5a86e2",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 719879518
     },
     {
@@ -477,8 +1997,8 @@
       "category": "object localization",
       "split": "test",
       "selection": "primary",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_41db3bb6-0bb5-4fcb-95b1-f19a32be4184",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 1918981544
     },
     {
@@ -489,8 +2009,8 @@
       "category": "object localization",
       "split": "test",
       "selection": "primary",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_4ccfd8a6-60ef-47ed-8de1-22943b1b4d49",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 852368186
     },
     {
@@ -501,8 +2021,8 @@
       "category": "object recognition",
       "split": "test",
       "selection": "primary",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_bd986065-2260-46f7-9d14-cf97cd2d166c",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 230623855
     },
     {
@@ -513,8 +2033,8 @@
       "category": "object state recognition",
       "split": "test",
       "selection": "primary",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_2998f70d-5600-47bf-865d-1b9366ef4fde",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 1560038087
     },
     {
@@ -525,8 +2045,8 @@
       "category": "object state recognition",
       "split": "test",
       "selection": "primary",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_f6451097-63c6-4229-818a-f734043d6ece",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 157882953
     },
     {
@@ -537,8 +2057,8 @@
       "category": "world knowledge",
       "split": "test",
       "selection": "primary",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_c694295d-cc6c-4469-93ec-51ea0420d389",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 1910220552
     },
     {
@@ -549,8 +2069,8 @@
       "category": "world knowledge",
       "split": "test",
       "selection": "primary",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_e66d55ce-24a5-46c9-8ad3-f9ebf9f7447d",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 1408550961
     },
     {
@@ -561,8 +2081,8 @@
       "category": "attribute recognition",
       "split": "test",
       "selection": "primary",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_438e8c6f-f27d-4d3d-b13d-6f41c2981c2a",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 898347414
     },
     {
@@ -573,8 +2093,8 @@
       "category": "attribute recognition",
       "split": "test",
       "selection": "primary",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_a86ef102-5500-4fbf-8fae-cdbeb20a3b7b",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 1764450957
     },
     {
@@ -585,8 +2105,8 @@
       "category": "functional reasoning",
       "split": "test",
       "selection": "primary",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_6fddec60-f221-4944-88c3-a132dfbfd1ed",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 2139679950
     },
     {
@@ -597,8 +2117,8 @@
       "category": "functional reasoning",
       "split": "test",
       "selection": "primary",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_87019892-7a7f-4ce0-b1e6-4c0d6e87b90a",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 1851124616
     },
     {
@@ -609,8 +2129,8 @@
       "category": "object localization",
       "split": "test",
       "selection": "primary",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_28ea4932-55bf-44b3-9a48-73fde896b8ce",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 1494938430
     },
     {
@@ -621,8 +2141,8 @@
       "category": "object localization",
       "split": "test",
       "selection": "primary",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_30d3104b-cc05-4860-83e8-255fe8311662",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 1535182237
     },
     {
@@ -633,8 +2153,8 @@
       "category": "object recognition",
       "split": "test",
       "selection": "primary",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_564d876c-44f1-4915-8d4b-ab5a7728494f",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 1438317606
     },
     {
@@ -645,8 +2165,8 @@
       "category": "object state recognition",
       "split": "test",
       "selection": "primary",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_35bfcf60-4227-4bbb-9213-e1bf643b2325",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 1426635367
     },
     {
@@ -657,8 +2177,8 @@
       "category": "spatial understanding",
       "split": "test",
       "selection": "primary",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_9b4a7fbb-680d-4e39-8d60-7b1e521f3108",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 625624575
     },
     {
@@ -669,8 +2189,8 @@
       "category": "world knowledge",
       "split": "test",
       "selection": "primary",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_025257b6-8b7e-4f6f-aacc-1788069cbfad",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 2001647606
     },
     {
@@ -681,8 +2201,8 @@
       "category": "object recognition",
       "split": "test",
       "selection": "reserve",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_77c6644e-6018-4ef3-a683-276d3d2af67f",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 43946065
     },
     {
@@ -693,8 +2213,8 @@
       "category": "object state recognition",
       "split": "test",
       "selection": "reserve",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_3a803472-47cd-4903-8380-d0b00efbbf08",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 1849731071
     },
     {
@@ -705,8 +2225,8 @@
       "category": "world knowledge",
       "split": "test",
       "selection": "reserve",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_7f15d867-8ba6-47fa-9bca-9d9ae64046b7",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 310486876
     },
     {
@@ -717,8 +2237,8 @@
       "category": "attribute recognition",
       "split": "test",
       "selection": "primary",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_57c11c60-479e-4bb6-9c10-c90c58debc10",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 126050553
     },
     {
@@ -729,8 +2249,8 @@
       "category": "attribute recognition",
       "split": "test",
       "selection": "primary",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_70171ebf-b936-472c-98c3-304797f083a4",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 1426170101
     },
     {
@@ -741,8 +2261,8 @@
       "category": "functional reasoning",
       "split": "test",
       "selection": "primary",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_2227a360-4f65-4264-a786-a8490625f380",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 604965245
     },
     {
@@ -753,8 +2273,8 @@
       "category": "functional reasoning",
       "split": "test",
       "selection": "primary",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_4a9fea90-ee47-4be9-a926-670af52f9618",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 2036278227
     },
     {
@@ -765,8 +2285,8 @@
       "category": "object localization",
       "split": "test",
       "selection": "primary",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_80d2bc54-76b4-452f-881b-5745f6984cbc",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 2113683573
     },
     {
@@ -777,8 +2297,8 @@
       "category": "object localization",
       "split": "test",
       "selection": "primary",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_d843b020-4415-4efd-95e7-903f96d4eb26",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 1714294566
     },
     {
@@ -789,8 +2309,8 @@
       "category": "object recognition",
       "split": "test",
       "selection": "primary",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_95762878-541e-4f5c-b071-abe79a0393f3",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 268406092
     },
     {
@@ -801,8 +2321,8 @@
       "category": "object state recognition",
       "split": "test",
       "selection": "primary",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_04fe685f-7463-4b7d-b50e-d45023298212",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 671530208
     },
     {
@@ -813,8 +2333,8 @@
       "category": "spatial understanding",
       "split": "test",
       "selection": "primary",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_af709fd8-dca2-4697-9548-07aa9d157d8e",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 345226700
     },
     {
@@ -825,8 +2345,8 @@
       "category": "world knowledge",
       "split": "test",
       "selection": "primary",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_342c93cd-36bf-41fb-bd2c-1abec03ec5a8",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 786482277
     },
     {
@@ -837,8 +2357,8 @@
       "category": "object recognition",
       "split": "test",
       "selection": "reserve",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_991967d0-f7ba-4b8e-af60-16c7b9ca00a5",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 1889133605
     },
     {
@@ -849,8 +2369,8 @@
       "category": "object state recognition",
       "split": "test",
       "selection": "reserve",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_297ec2f6-52fe-4dd2-a325-587510d53de7",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 1103643227
     },
     {
@@ -861,8 +2381,8 @@
       "category": "world knowledge",
       "split": "test",
       "selection": "reserve",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_a4d9802f-5339-4b61-8c9a-42256441b86d",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 1159345264
     },
     {
@@ -873,8 +2393,8 @@
       "category": "attribute recognition",
       "split": "test",
       "selection": "primary",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_36ad6cce-7cd1-429e-b75a-581dc6849603",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 1705564639
     },
     {
@@ -885,8 +2405,8 @@
       "category": "attribute recognition",
       "split": "test",
       "selection": "primary",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_6bff2ba3-5b68-4d77-a302-1640cc06dd15",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 1893706946
     },
     {
@@ -897,8 +2417,8 @@
       "category": "functional reasoning",
       "split": "test",
       "selection": "primary",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_2c49d6d3-3b48-4680-a32e-2bb32a5af687",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 1809010472
     },
     {
@@ -909,8 +2429,8 @@
       "category": "functional reasoning",
       "split": "test",
       "selection": "primary",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_8471794d-32cd-4989-8cec-91118eb43b67",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 951255978
     },
     {
@@ -921,8 +2441,8 @@
       "category": "object localization",
       "split": "test",
       "selection": "primary",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_0f56a54b-eac3-4b98-b118-ddcbac7735e7",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 2091505777
     },
     {
@@ -933,8 +2453,8 @@
       "category": "object localization",
       "split": "test",
       "selection": "primary",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_bfe3dd93-acd5-42ab-a492-f5914c1a3b26",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 1260451372
     },
     {
@@ -945,8 +2465,8 @@
       "category": "object recognition",
       "split": "test",
       "selection": "primary",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_31561566-4e70-40c7-9c5b-583ddc2d39cf",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 469714086
     },
     {
@@ -957,8 +2477,8 @@
       "category": "object recognition",
       "split": "test",
       "selection": "primary",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_4decde3d-5ab8-43db-893c-c3f3f80bcc76",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 892237130
     },
     {
@@ -969,8 +2489,8 @@
       "category": "object state recognition",
       "split": "test",
       "selection": "primary",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_2449be8f-1320-4061-beb0-2797f5766c73",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 1881593923
     },
     {
@@ -981,8 +2501,8 @@
       "category": "spatial understanding",
       "split": "test",
       "selection": "primary",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_6a6a7283-bccc-4923-a843-e0225ad21e3c",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 694867265
     },
     {
@@ -993,8 +2513,8 @@
       "category": "world knowledge",
       "split": "test",
       "selection": "primary",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_3ba5ff66-1622-4f4e-bc76-8371b1e0e17d",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 1458538165
     },
     {
@@ -1005,8 +2525,8 @@
       "category": "object state recognition",
       "split": "test",
       "selection": "reserve",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_b1146a3a-444b-4c57-9975-d4367b7ae0d6",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 1354488350
     },
     {
@@ -1017,8 +2537,8 @@
       "category": "spatial understanding",
       "split": "test",
       "selection": "reserve",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_99afbf6e-0b35-4228-8676-dca7c7709a23",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 2135532201
     },
     {
@@ -1029,8 +2549,8 @@
       "category": "world knowledge",
       "split": "test",
       "selection": "reserve",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_d5b18be3-2d0c-4653-9706-7c33159de7a9",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 1850561982
     },
     {
@@ -1041,8 +2561,8 @@
       "category": "attribute recognition",
       "split": "test",
       "selection": "primary",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_55f022a0-2bd2-410b-9323-e077908a55d2",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 1590304876
     },
     {
@@ -1053,8 +2573,8 @@
       "category": "attribute recognition",
       "split": "test",
       "selection": "primary",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_e87b90d9-77d5-4f99-b44a-ad1d11480334",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 423786423
     },
     {
@@ -1065,8 +2585,8 @@
       "category": "functional reasoning",
       "split": "test",
       "selection": "primary",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_da1d2adf-7888-4c94-80d7-b84f09a25682",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 984252497
     },
     {
@@ -1077,8 +2597,8 @@
       "category": "functional reasoning",
       "split": "test",
       "selection": "primary",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_e5c3d2bd-ef67-46a5-badc-f6c9f1421be2",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 285917377
     },
     {
@@ -1089,8 +2609,8 @@
       "category": "object localization",
       "split": "test",
       "selection": "primary",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_5a8b3936-43e0-4474-ac15-efaf488265a1",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 1809123117
     },
     {
@@ -1101,8 +2621,8 @@
       "category": "object localization",
       "split": "test",
       "selection": "primary",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_b38045c3-cf3d-43e3-8fee-a085b89a4d3a",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 225414121
     },
     {
@@ -1113,8 +2633,8 @@
       "category": "object recognition",
       "split": "test",
       "selection": "primary",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_0cbe9fd8-0b2c-40ce-9e9e-bd883fb7bff5",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 451309624
     },
     {
@@ -1125,8 +2645,8 @@
       "category": "object recognition",
       "split": "test",
       "selection": "primary",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_5d538466-397e-4b3b-8d40-d32bc80d5c0b",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 1672917628
     },
     {
@@ -1137,8 +2657,8 @@
       "category": "object state recognition",
       "split": "test",
       "selection": "primary",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_0785d52a-eb84-4159-9aff-54b20f79fa5f",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 134125105
     },
     {
@@ -1149,8 +2669,8 @@
       "category": "spatial understanding",
       "split": "test",
       "selection": "primary",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_4af07938-5cb6-4784-922d-893dc57ca225",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 288649559
     },
     {
@@ -1161,8 +2681,8 @@
       "category": "world knowledge",
       "split": "test",
       "selection": "primary",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_13d097e7-12c7-48e0-92c4-9667fc7f9c60",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 1796806517
     },
     {
@@ -1173,8 +2693,8 @@
       "category": "object state recognition",
       "split": "test",
       "selection": "reserve",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_bb1f77da-2f24-45e4-af20-10d82c300c06",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 813779745
     },
     {
@@ -1185,8 +2705,8 @@
       "category": "spatial understanding",
       "split": "test",
       "selection": "reserve",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_b60453d8-d274-4159-b368-96e8ad66575f",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 1463440576
     },
     {
@@ -1197,8 +2717,8 @@
       "category": "world knowledge",
       "split": "test",
       "selection": "reserve",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_9d9d4db5-7028-48a6-a62b-e62ec13d0393",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 1343457820
     },
     {
@@ -1209,8 +2729,8 @@
       "category": "attribute recognition",
       "split": "test",
       "selection": "primary",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_b8ab9833-1dc7-460e-aae8-b6dba755ebb4",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 803097663
     },
     {
@@ -1221,8 +2741,8 @@
       "category": "attribute recognition",
       "split": "test",
       "selection": "primary",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_daad7b7b-c23c-463b-8786-6ba3492b748d",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 92997650
     },
     {
@@ -1233,8 +2753,8 @@
       "category": "functional reasoning",
       "split": "test",
       "selection": "primary",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_8e66c38d-8eb3-4b68-babf-78eb561ea94f",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 634582745
     },
     {
@@ -1245,8 +2765,8 @@
       "category": "functional reasoning",
       "split": "test",
       "selection": "primary",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_b3ac4009-274c-446e-9fd3-788610d06b86",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 886555700
     },
     {
@@ -1257,8 +2777,8 @@
       "category": "object localization",
       "split": "test",
       "selection": "primary",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_4011b8b7-dc06-4e43-aeeb-6352e5e53dce",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 1633431220
     },
     {
@@ -1269,8 +2789,8 @@
       "category": "object localization",
       "split": "test",
       "selection": "primary",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_7a6170d0-c07d-4f7a-b6b7-504009ef19eb",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 1323457745
     },
     {
@@ -1281,8 +2801,8 @@
       "category": "object recognition",
       "split": "test",
       "selection": "primary",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_3321cf87-c5fe-46cc-90c2-33d114503de6",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 1120720180
     },
     {
@@ -1293,8 +2813,8 @@
       "category": "object recognition",
       "split": "test",
       "selection": "primary",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_3c466b52-b0c1-489f-8eec-342e330878ef",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 1733977242
     },
     {
@@ -1305,8 +2825,8 @@
       "category": "object state recognition",
       "split": "test",
       "selection": "primary",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_5172a2f0-1c42-4d88-9342-302199466039",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 1213206103
     },
     {
@@ -1317,8 +2837,8 @@
       "category": "spatial understanding",
       "split": "test",
       "selection": "primary",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_1fcfa31c-43d6-4c9a-acb6-21f019956e1c",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 1269364909
     },
     {
@@ -1329,8 +2849,8 @@
       "category": "object state recognition",
       "split": "test",
       "selection": "reserve",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_fa7906e8-12fb-4511-9b6d-9b514a3e63f9",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 821503889
     },
     {
@@ -1341,9 +2861,13 @@
       "category": "spatial understanding",
       "split": "test",
       "selection": "reserve",
-      "start_id": null,
-      "start_status": "pending_scene",
+      "start_id": "navmesh_4cae28e3-0192-4460-8f15-293b8e9fa9d3",
+      "start_status": "verified_navmesh_candidate_pending_evidence",
       "planned_candidate_seed": 2122083692
     }
-  ]
+  ],
+  "minival_archive": {
+    "filename": "hm3d-minival-habitat-v0.2.tar",
+    "sha256": "760540ae32722c2a06a6598154aafff3c84afed6ce37a201129e8b36d9867e08"
+  }
 }
