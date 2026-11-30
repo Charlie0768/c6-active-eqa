@@ -10,6 +10,7 @@ from importlib.metadata import version
 from pathlib import Path
 
 from habitat_paired_pilot import BUDGET, RECOVERY_CONTROLS, normalize_prediction
+from hm3d_memory import MAX_CHARS
 from run_b0 import sha256_file
 from run_b1_random import select_frame_steps
 
@@ -145,7 +146,7 @@ def send_action(worker, action, step):
     return observation
 
 
-def explore(worker, run, question, predict, *, avoid_collision_reversal=False):
+def explore(worker, run, question, predict, *, avoid_collision_reversal=False, memory=None):
     decisions = []
     current = read_step(worker)
     if current["step"] != 0:
@@ -167,10 +168,24 @@ def explore(worker, run, question, predict, *, avoid_collision_reversal=False):
                   "Available actions are MoveAhead (0.25 m), RotateLeft (90 degrees), "
                   "and RotateRight (90 degrees). Search for a likely room or opening. "
                   "Choose an action even when the target is not visible. "
-                  "Do not answer the question yet. "
-                  'Output only one JSON object such as {"action":"MoveAhead"}. '
-                  f"Question: {question}")
+                  "Do not answer the question yet. ")
+        memory_fields = {}
+        if memory is None:
+            prompt += 'Output only one JSON object such as {"action":"MoveAhead"}. '
+            prompt += f"Question: {question}"
+        else:
+            memory_fields["memory_before"] = memory.notes.copy()
+            notes = "\n".join(f"- Step {note['step']}: {note['note']}" for note in memory.notes)
+            prompt += (
+                f"Question: {question}\nPast notes (for navigation):\n{notes or '(none yet)'}\n"
+                'Return one JSON object with "action" and "observation". '
+                'For "action", use exactly "MoveAhead", "RotateLeft", or "RotateRight". Use the name alone. '
+                'For "observation", name one new visible object or detail from the current photo in 3 to 8 words, '
+                f'up to {MAX_CHARS} characters. If there is no new visible detail, use "".'
+            )
         raw, peak = predict(prompt, [image])
+        if memory is not None:
+            memory_fields["memory_added"] = memory.observe(raw, current["step"], current["sha256"])
         proposed, parse_source = parse_action(raw)
         recovery_turn = None
         if avoid_collision_reversal and decisions and decisions[-1]["previous_collision"]:
@@ -184,7 +199,7 @@ def explore(worker, run, question, predict, *, avoid_collision_reversal=False):
                               raw=raw, proposed_action=proposed, parse_source=parse_source,
                               action=action, decision_reason=decision_reason,
                               previous_collision=previous_collision, peak_gb=peak,
-                              result_collision=next_observation["collided"]))
+                              result_collision=next_observation["collided"], **memory_fields))
         (run / "decisions.json").write_text(json.dumps(decisions, indent=2) + "\n")
         current = next_observation
     return decisions
