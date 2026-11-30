@@ -23,16 +23,20 @@ RECOVERY_CONTROLS = {"RotateRight": ("turn_right", 90), "RotateLeft": ("turn_lef
                      "MoveAhead": ("move_forward", 0.25)}
 
 
-def normalize_prediction(raw, image_count):
+def decode_prediction(raw):
     candidate = raw.strip()
     fence = re.fullmatch(r"```(?:json)?\s*\n(.*?)\n```", candidate,
                          flags=re.DOTALL | re.IGNORECASE)
     if fence:
         candidate = fence.group(1).strip()
     try:
-        parsed = json.loads(candidate)
+        return json.loads(candidate)
     except json.JSONDecodeError:
-        parsed = None
+        return None
+
+
+def normalize_prediction(raw, image_count):
+    parsed = decode_prediction(raw)
     valid = (isinstance(parsed, dict) and isinstance(parsed.get("answer"), str)
              and bool(parsed["answer"].strip()) and type(parsed.get("frame")) is int
              and ((parsed["answer"].strip().lower() == "unknown" and parsed["frame"] == 0)
@@ -43,6 +47,31 @@ def normalize_prediction(raw, image_count):
     if raw.strip().lower() == "unknown":
         return "unknown", None, False
     return None, None, False
+
+
+def normalize_batch_prediction(raw, image_count):
+    """Canonicalize observed wrapper errors without assigning an evidence frame."""
+    answer, frame, valid = normalize_prediction(raw, image_count)
+    if valid:
+        return answer, frame, True, None
+    if answer == "unknown":
+        return "unknown", 0, True, "plain_unknown"
+
+    parsed = decode_prediction(raw)
+    if not isinstance(parsed, dict) or not isinstance(parsed.get("answer"), str):
+        return None, None, False, None
+    answer = parsed["answer"].strip()
+    frame = parsed.get("frame")
+    singleton = isinstance(frame, list) and len(frame) == 1
+    if singleton:
+        frame = frame[0]
+    if not answer or type(frame) is not int or not 0 <= frame <= image_count:
+        return None, None, False, None
+    if answer.casefold() == "unknown":
+        return "unknown", 0, True, "singleton_frame" if frame == 0 else "unknown_without_citation"
+    if singleton and frame > 0:
+        return answer, frame, True, "singleton_frame"
+    return None, None, False, None
 
 
 def render(args):

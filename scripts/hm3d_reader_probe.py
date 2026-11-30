@@ -22,6 +22,18 @@ def make_variable_count_answer_prompt(question):
     )
 
 
+def make_batch_answer_prompt(question, image_count):
+    frames = "The only photo is frame 1." if image_count == 1 else f"The photos are frames 1 through {image_count} in order."
+    return (
+        f"{frames} Use only these photos. Answer briefly in English. "
+        'Return exactly one JSON object with "answer" and "frame". '
+        'The frame value is a single integer, never a list. '
+        f'If a photo supports your answer, give that photo’s frame number from 1 to {image_count}. '
+        'If no photo supports an answer, return exactly {"answer":"unknown","frame":0}. '
+        "Use frame 0 only with unknown. Do not guess. Question: " + question
+    )
+
+
 def compare_evidence_inputs(inputs):
     """Keep the evidence pixels and prompt fixed while removing the other images."""
     comparisons = []

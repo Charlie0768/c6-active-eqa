@@ -9,8 +9,8 @@ import time
 from importlib.metadata import version
 from pathlib import Path
 
-from habitat_paired_pilot import BUDGET, RECOVERY_CONTROLS, normalize_prediction
-from hm3d_reader_probe import make_variable_count_answer_prompt
+from habitat_paired_pilot import BUDGET, RECOVERY_CONTROLS, normalize_batch_prediction
+from hm3d_reader_probe import make_batch_answer_prompt
 from hm3d_trajectory_pilot import START_KEYS, load_trace
 from run_b0 import sha256_file
 from run_b1_random import select_frame_steps
@@ -91,7 +91,6 @@ def run_case(case_dir, row, scene, pose, predict, seed):
     guided_s = time.perf_counter() - started
 
     random_run, guided_run = matched_traces(attempt, pose)
-    prompt = make_variable_count_answer_prompt(row["question"])
     predictions = []
     for condition, source, (trace, digest), used, navigation_s in (
         ("B0", "b1", random_run, 0, 0),
@@ -101,16 +100,18 @@ def run_case(case_dir, row, scene, pose, predict, seed):
         steps = select_frame_steps(used)
         frames = [trace["frames"][step] for step in steps]
         images = [attempt / source / frame["image"] for frame in frames]
+        prompt = make_batch_answer_prompt(row["question"], len(images))
         started = time.perf_counter()
         raw, peak = predict(prompt, images)
         answer_s = time.perf_counter() - started
-        answer, index, valid = normalize_prediction(raw, len(images))
+        answer, index, valid, normalization = normalize_batch_prediction(raw, len(images))
         predictions.append(dict(
             condition=condition, question_id=row["question_id"], question=row["question"],
             trace_dir=str(Path(attempt.name) / source), trace_sha256=digest, actions_used=used,
             selected_steps=steps, selected_images=[path.name for path in images],
             selected_hashes=[frame["sha256"] for frame in frames], prompt=prompt,
-            raw=raw, answer=answer, valid_answer_json=valid,
+            raw=raw, answer=answer, answer_frame=index, valid_answer_json=valid,
+            raw_valid_answer_json=valid and normalization is None, normalization=normalization,
             cited_step=steps[index - 1] if valid and index else None,
             answer_s=round(answer_s, 3), navigation_s=round(navigation_s, 3), answer_peak_gb=peak,
             collisions=sum(frame["collided"] is True for frame in trace["frames"][:used + 1]),
@@ -150,7 +151,7 @@ def main():
     jobs = load_jobs(args.plan, args.question_id)
     model_path = args.model.resolve(strict=True)
     code = Path(__file__).parent
-    config = dict(manifest_sha256=sha256_file(args.plan), seed=args.seed,
+    config = dict(manifest_sha256=sha256_file(args.plan), seed=args.seed, answer_protocol="hm3d-answer-v2",
                   question_ids=[row["question_id"] for row, _, _ in jobs],
                   budget=BUDGET, controls={key: list(value) for key, value in RECOVERY_CONTROLS.items()},
                   mlx_vlm_version=version("mlx-vlm"),
