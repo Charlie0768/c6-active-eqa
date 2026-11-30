@@ -5,6 +5,7 @@ import re
 import subprocess
 import time
 import uuid
+from contextlib import contextmanager
 from importlib.metadata import version
 from pathlib import Path
 
@@ -108,6 +109,87 @@ def make_numbered_answer_prompt(question, visual_instruction=""):
     )
 
 
+@contextmanager
+def habitat_worker(scene, run, *, start_pose=None, initial_rgb=None):
+    habitat_python = Path("runs/habitat-env/bin/python").resolve(strict=True)
+    command = [str(habitat_python), "-u", "scripts/habitat_step_worker.py",
+               "--scene", str(scene), "--run", str(run)]
+    if start_pose is not None:
+        command.extend(("--start-pose", str(start_pose)))
+    if initial_rgb is not None:
+        command.extend(("--initial-rgb", str(initial_rgb)))
+    with (run.parent / (run.name + "-worker.log")).open("x") as log:
+        with subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                              stderr=log, text=True, bufsize=1) as worker:
+            try:
+                yield worker
+                worker.stdin.close()
+                if worker.wait(timeout=30):
+                    raise RuntimeError("Worker failed after the final step")
+            finally:
+                if worker.poll() is None:
+                    worker.terminate()
+                    try:
+                        worker.wait(timeout=5)
+                    except subprocess.TimeoutExpired:
+                        worker.kill()
+                        worker.wait()
+
+
+def send_action(worker, action, step):
+    worker.stdin.write(json.dumps({"action": action}) + "\n")
+    worker.stdin.flush()
+    observation = read_step(worker)
+    if observation["step"] != step:
+        raise RuntimeError("Worker step mismatch")
+    return observation
+
+
+def explore(worker, run, question, predict, *, avoid_collision_reversal=False):
+    decisions = []
+    current = read_step(worker)
+    if current["step"] != 0:
+        raise RuntimeError("Worker did not start at step zero")
+    for step in range(1, BUDGET + 1):
+        image = Path(current["image"])
+        if sha256_file(image) != current["sha256"]:
+            raise RuntimeError("Observation differs from worker manifest")
+        previous_collision = current["collided"] is True
+        turn_streak = 0
+        for previous in reversed(decisions):
+            if previous["action"] not in ("RotateLeft", "RotateRight"):
+                break
+            turn_streak += 1
+        feedback = "The last move collided. " if previous_collision else ""
+        prompt = ("Explore this home to find visual evidence for the question. "
+                  "Decide the next action using this camera image. "
+                  f"{feedback}Action {step} of 20. "
+                  "Available actions are MoveAhead (0.25 m), RotateLeft (90 degrees), "
+                  "and RotateRight (90 degrees). Search for a likely room or opening. "
+                  "Choose an action even when the target is not visible. "
+                  "Do not answer the question yet. "
+                  'Output only one JSON object such as {"action":"MoveAhead"}. '
+                  f"Question: {question}")
+        raw, peak = predict(prompt, [image])
+        proposed, parse_source = parse_action(raw)
+        recovery_turn = None
+        if avoid_collision_reversal and decisions and decisions[-1]["previous_collision"]:
+            recovery_turn = decisions[-1]["action"]
+        action, decision_reason = choose_action(
+            proposed, previous_collision, turn_streak, recovery_turn=recovery_turn
+        )
+        next_observation = send_action(worker, action, step)
+        decisions.append(dict(step=step, observed_image=image.name,
+                              observed_sha256=current["sha256"], prompt=prompt,
+                              raw=raw, proposed_action=proposed, parse_source=parse_source,
+                              action=action, decision_reason=decision_reason,
+                              previous_collision=previous_collision, peak_gb=peak,
+                              result_collision=next_observation["collided"]))
+        (run / "decisions.json").write_text(json.dumps(decisions, indent=2) + "\n")
+        current = next_observation
+    return decisions
+
+
 def main():
     from mlx_vlm import load
     from mlx_vlm.utils import load_config
@@ -132,66 +214,14 @@ def main():
         parser.error("Choose a new run directory")
     model, processor = load(str(args.model.resolve()))
     config = load_config(str(args.model.resolve()))
-    habitat_python = Path("runs/habitat-env/bin/python").resolve(strict=True)
-    command = [str(habitat_python), "-u", "scripts/habitat_step_worker.py",
-               "--scene", str(scene), "--run", str(args.run)]
     started = time.perf_counter()
-    decisions = []
-    with (args.run.parent / (args.run.name + "-worker.log")).open("x") as worker_log:
-        with subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                              stderr=worker_log, text=True, bufsize=1) as worker:
-            try:
-                current = read_step(worker)
-                if current["step"] != 0:
-                    raise RuntimeError("Worker did not start at step zero")
-                for step in range(1, BUDGET + 1):
-                    image = Path(current["image"])
-                    if sha256_file(image) != current["sha256"]:
-                        raise RuntimeError("Observation differs from worker manifest")
-                    previous_collision = current["collided"] is True
-                    turn_streak = 0
-                    for previous in reversed(decisions):
-                        if previous["action"] not in ("RotateLeft", "RotateRight"):
-                            break
-                        turn_streak += 1
-                    feedback = "The last move collided. " if previous_collision else ""
-                    prompt = ("Explore this home to find visual evidence for the question. "
-                              "Decide the next action using this camera image. "
-                              f"{feedback}Action {step} of 20. "
-                              "Available actions are MoveAhead (0.25 m), RotateLeft (90 degrees), "
-                              "and RotateRight (90 degrees). Search for a likely room or opening. "
-                              "Choose an action even when the target is not visible. "
-                              "Do not answer the question yet. "
-                              'Output only one JSON object such as {"action":"MoveAhead"}. '
-                              f"Question: {questions[0]}")
-                    raw, peak = infer(model, processor, config, prompt, [image])
-                    proposed, parse_source = parse_action(raw)
-                    recovery_turn = None
-                    if args.avoid_collision_reversal and decisions and decisions[-1]["previous_collision"]:
-                        recovery_turn = decisions[-1]["action"]
-                    action, decision_reason = choose_action(
-                        proposed, previous_collision, turn_streak, recovery_turn=recovery_turn
-                    )
-                    worker.stdin.write(json.dumps({"action": action}) + "\n")
-                    worker.stdin.flush()
-                    next_observation = read_step(worker)
-                    if next_observation["step"] != step:
-                        raise RuntimeError("Worker step mismatch")
-                    decisions.append(dict(step=step, observed_image=image.name,
-                                          observed_sha256=current["sha256"], prompt=prompt,
-                                          raw=raw, proposed_action=proposed, parse_source=parse_source,
-                                          action=action, decision_reason=decision_reason,
-                                          previous_collision=previous_collision, peak_gb=peak,
-                                          result_collision=next_observation["collided"]))
-                    (args.run / "decisions.json").write_text(json.dumps(decisions, indent=2) + "\n")
-                    current = next_observation
-                worker.stdin.close()
-                if worker.wait(timeout=30):
-                    raise RuntimeError("Worker failed after the final step")
-            finally:
-                if worker.poll() is None:
-                    worker.terminate()
-                    worker.wait(timeout=30)
+
+    def predict(prompt, images):
+        return infer(model, processor, config, prompt, images)
+
+    with habitat_worker(scene, args.run) as worker:
+        decisions = explore(worker, args.run, questions[0], predict,
+                            avoid_collision_reversal=args.avoid_collision_reversal)
     trace = json.loads((args.run / "trace.json").read_text())
     steps = select_frame_steps(BUDGET)
     selected = [args.run / trace["frames"][i]["image"] for i in steps]
