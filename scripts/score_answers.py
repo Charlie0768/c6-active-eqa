@@ -44,6 +44,23 @@ def indexed(rows, name):
     return result
 
 
+def evidence_metrics(groups, actions, selected_steps, cited_step):
+    """Score visual sufficiency independently of the answer's correctness."""
+    if groups is None:
+        return {"trajectory_has_evidence": None, "selected_frames_have_evidence": None,
+                "citation_has_evidence": False if cited_step is None else None}
+    if not isinstance(groups, list) or any(
+        not isinstance(group, list) or not group
+        or any(type(step) is not int or not 0 <= step <= actions for step in group)
+        or len(set(group)) != len(group) for group in groups
+    ):
+        raise ValueError("Invalid sufficient frame groups")
+    selected = set(selected_steps)
+    return {"trajectory_has_evidence": bool(groups),
+            "selected_frames_have_evidence": any(set(group) <= selected for group in groups),
+            "citation_has_evidence": cited_step in selected and [cited_step] in groups}
+
+
 def score_rows(questions, labels, predictions, budget=ACTION_BUDGET):
     """逐题比较答案并计算准确率、行动数与项目自定义效率分。"""
     if not isinstance(budget, int) or isinstance(budget, bool) or budget < 1:

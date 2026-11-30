@@ -1,0 +1,58 @@
+[
+  {
+    "question_id": "d2f68af9-ef54-48cd-8dc2-f2cfff48489b",
+    "condition": "B0",
+    "trace_sha256": "1356838ff439b744b45eadd4c7d2238eb4fc7f196354f47631d732f8e06fe62e",
+    "sufficient_frame_groups": [],
+    "note": "第 0 步只见楼梯、门口和墙，桌面不在画面内。"
+  },
+  {
+    "question_id": "d2f68af9-ef54-48cd-8dc2-f2cfff48489b",
+    "condition": "B1",
+    "trace_sha256": "1356838ff439b744b45eadd4c7d2238eb4fc7f196354f47631d732f8e06fe62e",
+    "sufficient_frame_groups": [[1], [2], [3], [7]],
+    "note": "四帧可见桌面堆放多件物品。第 7 步被选中并被引用。"
+  },
+  {
+    "question_id": "d2f68af9-ef54-48cd-8dc2-f2cfff48489b",
+    "condition": "B2",
+    "trace_sha256": "127040e36ed8c665fa492381a087735d85169288b5f5439ad2df208de06c418e",
+    "sufficient_frame_groups": [[1], [2], [3], [4], [5], [7], [8], [9], [10]],
+    "note": "数个视角看到桌面上的物件。第 7 步被选中并被引用。"
+  },
+  {
+    "question_id": "d2f68af9-ef54-48cd-8dc2-f2cfff48489b",
+    "condition": "B3",
+    "trace_sha256": "d83f56125fd038cd7171fb514126ffe06031dd1973e9c5c344ee26cbb515f1b6",
+    "sufficient_frame_groups": [[2], [3], [4], [5]],
+    "note": "第 2 至 5 步看到堆有物件的桌面。第 0、7、13、20 步均没有桌面。"
+  },
+  {
+    "question_id": "72529064-198f-4cbc-800d-2e5a2476d5c3",
+    "condition": "B0",
+    "trace_sha256": "04bc5dc6cc1addb07d3866f0dbca0d0e46686909cfc9c5a7a17486273774a1f0",
+    "sufficient_frame_groups": [],
+    "note": "首帧只见床、床头柜及门口，无法辨认狗笼及其所在位置。"
+  },
+  {
+    "question_id": "72529064-198f-4cbc-800d-2e5a2476d5c3",
+    "condition": "B1",
+    "trace_sha256": "04bc5dc6cc1addb07d3866f0dbca0d0e46686909cfc9c5a7a17486273774a1f0",
+    "sufficient_frame_groups": [[9], [12], [14], [15], [16], [19], [20]],
+    "note": "螺旋楼梯下靠窗的狗笼可辨。第 20 步被选中。"
+  },
+  {
+    "question_id": "72529064-198f-4cbc-800d-2e5a2476d5c3",
+    "condition": "B2",
+    "trace_sha256": "8f48a039ca4203b10c84029cffb0409334beee38abe6d273af39207b11ed7e96",
+    "sufficient_frame_groups": [[15], [16], [17], [18], [19]],
+    "note": "第 15 至 19 步能辨认狗笼及楼梯。第 0、7、13、20 步均没有狗笼。"
+  },
+  {
+    "question_id": "72529064-198f-4cbc-800d-2e5a2476d5c3",
+    "condition": "B3",
+    "trace_sha256": "2a37c533c79dddde2ac912edb3c244d14a2a89fa0420271145f5129edad04ac4",
+    "sufficient_frame_groups": [[10], [11], [13], [14], [16], [17], [19], [20]],
+    "note": "数帧可见螺旋楼梯下靠窗的狗笼。第 13、20 步被选中。"
+  }
+]
