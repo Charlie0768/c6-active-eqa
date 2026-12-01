@@ -111,7 +111,7 @@ def make_numbered_answer_prompt(question, visual_instruction=""):
 
 
 @contextmanager
-def habitat_worker(scene, run, *, start_pose=None, initial_rgb=None):
+def habitat_worker(scene, run, *, start_pose=None, initial_rgb=None, budget=BUDGET):
     habitat_python = Path("runs/habitat-env/bin/python").resolve(strict=True)
     command = [str(habitat_python), "-u", "scripts/habitat_step_worker.py",
                "--scene", str(scene), "--run", str(run)]
@@ -119,6 +119,8 @@ def habitat_worker(scene, run, *, start_pose=None, initial_rgb=None):
         command.extend(("--start-pose", str(start_pose)))
     if initial_rgb is not None:
         command.extend(("--initial-rgb", str(initial_rgb)))
+    if budget != BUDGET:
+        command.extend(("--budget", str(budget)))
     with (run.parent / (run.name + "-worker.log")).open("x") as log:
         with subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                               stderr=log, text=True, bufsize=1) as worker:

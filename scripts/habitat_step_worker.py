@@ -1,4 +1,4 @@
-"""Keep Habitat alive while a separate MLX process sends one action at a time."""
+"""Keep Habitat alive while a separate process sends one action at a time."""
 import argparse
 import json
 import shutil
@@ -23,6 +23,7 @@ def main():
     parser.add_argument("--run", type=Path, required=True)
     parser.add_argument("--start-pose", type=Path, help="JSON position_xyz and rotation_wxyz from the episode plan")
     parser.add_argument("--initial-rgb", type=Path, help="Reuse a frame rendered at the same registered start")
+    parser.add_argument("--budget", type=int, default=BUDGET, choices=range(1, BUDGET + 1), metavar="1..20")
     args = parser.parse_args()
     if args.initial_rgb is not None and args.start_pose is None:
         parser.error("--initial-rgb requires --start-pose")
@@ -47,11 +48,11 @@ def main():
             w, x, y, z = pose["rotation_wxyz"]
             start.rotation = quat_from_coeffs(np.asarray([x, y, z, w]))
         sim.get_agent(0).set_state(start)
-        for step in range(BUDGET + 1):
+        for step in range(args.budget + 1):
             if step:
                 line = sys.stdin.readline()
                 if not line:
-                    raise RuntimeError("Controller disconnected before 20 actions")
+                    raise RuntimeError(f"Controller disconnected before {args.budget} actions")
                 action = json.loads(line)["action"]
                 if action not in RECOVERY_CONTROLS:
                     raise ValueError(f"Invalid action: {action}")
@@ -75,7 +76,7 @@ def main():
                                action=action, collided=None if step == 0 else bool(obs["collided"]),
                                position=state.position.tolist(), rotation_wxyz=state.rotation.components.tolist()))
             trace = dict(scene=scene.name, start_seed=17 if args.start_pose is None else None, controls=RECOVERY_CONTROLS,
-                         budget=BUDGET, actions_used=step, frames=frames)
+                         budget=args.budget, actions_used=step, frames=frames)
             (args.run / "trace.json").write_text(json.dumps(trace, indent=2) + "\n")
             print(PREFIX + json.dumps({"step": step, "image": str(path.resolve()),
                                        "sha256": frames[-1]["sha256"],
