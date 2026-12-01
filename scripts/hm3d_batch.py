@@ -71,14 +71,14 @@ def matched_traces(attempt, pose, conditions):
     return traces
 
 
-def run_case(case_dir, row, scene, pose, predict, seed, conditions):
+def run_case(case_dir, row, scene, pose, predict, seed, conditions, *, initial_rgb=None):
     attempt = Path(tempfile.mkdtemp(prefix="attempt-", dir=case_dir))
     pose_path = attempt / "start-pose.json"
     write_json(pose_path, pose)
 
     started = time.perf_counter()
     sequence = random.Random(seed).choices(tuple(RECOVERY_CONTROLS), k=BUDGET)
-    with habitat_worker(scene, attempt / "b1", start_pose=pose_path) as worker:
+    with habitat_worker(scene, attempt / "b1", start_pose=pose_path, initial_rgb=initial_rgb) as worker:
         first = read_step(worker)
         if first["step"] != 0 or sha256_file(Path(first["image"])) != first["sha256"]:
             raise ValueError("Invalid B1 start frame")

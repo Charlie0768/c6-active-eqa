@@ -7,6 +7,8 @@ import subprocess
 from importlib.metadata import version
 from pathlib import Path
 
+from PIL import Image
+
 from habitat_paired_pilot import BUDGET, RECOVERY_CONTROLS
 from hm3d_batch import POSE_KEYS, read_completed, run_case, write_json
 from hm3d_memory import PROTOCOL
@@ -111,7 +113,20 @@ def make_config(release, jobs, model_path, habitat_python):
     )
 
 
-def execute(run, config, jobs, model_path):
+def load_frozen_frames(directory, starts):
+    frames = {}
+    for start_id, pose in starts.items():
+        path = (directory / f"{start_id}.png").resolve(strict=True)
+        if sha256_file(path) != pose["initial_rgb_sha256"]:
+            raise ValueError(f"Archived RGB does not match the frozen hash: {start_id}")
+        with Image.open(path) as image:
+            if image.mode != "RGB" or image.size != (960, 540):
+                raise ValueError(f"Invalid archived RGB dimensions or mode: {start_id}")
+        frames[start_id] = path
+    return frames
+
+
+def execute(run, config, jobs, model_path, *, frozen_frames=None):
     run.mkdir(parents=True, exist_ok=True)
     with (run / ".lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -152,7 +167,11 @@ def execute(run, config, jobs, model_path):
                 print(f"Skipping completed {qid}", flush=True)
             else:
                 print(f"Running {qid}", flush=True)
-                run_case(case, row, scene, pose, predict, SEED, CONDITIONS)
+                if frozen_frames is None:
+                    run_case(case, row, scene, pose, predict, SEED, CONDITIONS)
+                else:
+                    run_case(case, row, scene, pose, predict, SEED, CONDITIONS,
+                             initial_rgb=frozen_frames[row["start_id"]])
             report = read_completed(case, row, pose, CONDITIONS)
             if report["initial_rgb_sha256"] != frozen["initial_rgb_sha256"]:
                 raise ValueError(f"Saved start does not match the frozen RGB: {qid}")
@@ -170,6 +189,7 @@ def main():
     parser.add_argument("--model", type=Path, default=Path("models/qwen3-vl-2b-instruct-4bit"))
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--verify-start", help="Render the selected frozen start twice during preflight")
+    parser.add_argument("--frozen-rgb-dir", type=Path, help="Use archived start_id.png files matching the frozen hashes")
     args = parser.parse_args()
     if args.mode == "run" and args.verify_start:
         parser.error("--verify-start is for preflight")
@@ -178,8 +198,12 @@ def main():
     model_path = args.model.resolve(strict=True)
     habitat_python = Path("runs/habitat-env/bin/python").resolve(strict=True)
     config = make_config(release, jobs, model_path, habitat_python)
+    first_frames = None
+    if args.frozen_rgb_dir is not None:
+        first_frames = load_frozen_frames(args.frozen_rgb_dir, release["start_poses"])
+        config["initial_rgb_policy"] = "archived_frozen_png"
     if args.mode == "run":
-        execute(args.output.resolve(), config, jobs, model_path)
+        execute(args.output.resolve(), config, jobs, model_path, frozen_frames=first_frames)
         return
     if args.verify_start and args.verify_start not in release["start_poses"]:
         parser.error("Unknown frozen start ID")

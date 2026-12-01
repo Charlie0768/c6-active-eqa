@@ -6,11 +6,29 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+from PIL import Image
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from hm3d_test_batch import execute, load_frozen
+from hm3d_test_batch import execute, load_frozen, load_frozen_frames
+from run_b0 import sha256_file
 
 
 class FrozenTestBatchTest(unittest.TestCase):
+    def test_archived_first_frame_must_match_frozen_hash_and_rgb_shape(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / "start.png"
+            Image.new("RGB", (960, 540)).save(path)
+            starts = {"start": {"initial_rgb_sha256": sha256_file(path)}}
+            self.assertEqual(load_frozen_frames(root, starts), {"start": path.resolve()})
+            Image.new("RGB", (960, 540), "red").save(path)
+            with self.assertRaisesRegex(ValueError, "does not match the frozen hash"):
+                load_frozen_frames(root, starts)
+            Image.new("RGB", (20, 10)).save(path)
+            starts["start"]["initial_rgb_sha256"] = sha256_file(path)
+            with self.assertRaisesRegex(ValueError, "dimensions or mode"):
+                load_frozen_frames(root, starts)
+
     def test_changed_release_is_rejected_before_asset_reads(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "manifest.json"
