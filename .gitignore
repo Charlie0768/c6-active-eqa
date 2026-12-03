@@ -38,6 +38,14 @@ artifacts/
 *.pth
 *.ckpt
 
+# Internal working notes / course logs (not published)
+logs/
+AGENTS.md
+MEMORY.md
+PLAN.md
+PROGRESS.md
+DECISIONS.md
+
 # Python build products
 build/
 dist/
