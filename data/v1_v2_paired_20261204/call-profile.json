@@ -1,0 +1,14 @@
+{
+  "v1_B3": {
+    "uncached_image_inputs": 40,
+    "single_new_image_calls": 8,
+    "single_new_image_call_median_s": 12.15,
+    "stopped_with_three_actions": 0
+  },
+  "v2_B3": {
+    "uncached_image_inputs": 48,
+    "single_new_image_calls": 16,
+    "single_new_image_call_median_s": 13.839,
+    "stopped_with_three_actions": 6
+  }
+}

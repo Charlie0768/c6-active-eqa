@@ -1,0 +1,31 @@
+{
+  "n_complete_pairs": 8,
+  "metrics": {
+    "v1_B3": {
+      "answer_correct": 3,
+      "grounded_correct": 3,
+      "steps_total": 160,
+      "steps_median": 20.0,
+      "seconds_total": 600.381,
+      "seconds_median": 63.889
+    },
+    "v2_B3": {
+      "answer_correct": 4,
+      "grounded_correct": 3,
+      "steps_total": 58,
+      "steps_median": 3.0,
+      "seconds_total": 720.232,
+      "seconds_median": 56.774
+    }
+  },
+  "answer_correct_paired": {
+    "v1_only": 0,
+    "v2_only": 1,
+    "ties": 7
+  },
+  "grounded_correct_paired": {
+    "v1_only": 0,
+    "v2_only": 0,
+    "ties": 8
+  }
+}

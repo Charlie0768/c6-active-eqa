@@ -23,6 +23,8 @@
 
 ## 下次上机
 
+如果只有 Windows 成员在场，按 [Windows 交接清单](NEXT_SESSION_WINDOWS.md) 准备离线资料。随后完成的 B3 版本对照见 [8 题配对试跑](../data/v1_v2_paired_20261204/README.md)。
+
 1. 预约前在 Mac 或获准的移动盘准备下表资源。工作站重启会清空个人环境、代码和结果。
 2. 拉取本分支。继续在上次已保存的 Git 目录工作时，用 `git switch v2-active-eqa` 和 `git pull --ff-only`；新目录用：
 

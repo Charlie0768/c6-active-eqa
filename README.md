@@ -4,6 +4,8 @@
 
 ## 当前进度
 
+下次由 Windows 成员准备时，请先看 [三小时机房准备清单](docs/NEXT_SESSION_WINDOWS.md)。同一 8B 模型下的 v1/v2 B3 对照见 [8 题配对试跑](data/v1_v2_paired_20261204/README.md)。
+
 本分支的 5090 实测、精确缓存入口与三小时续跑流程见 [v2 工作站交接](docs/V2_WORKSTATION_HANDOFF.md)。下文的 59 题四组结果属于 v1，v2 的 59 题正式批次尚未启动。
 
 截至 2026-12-01，已完成冻结的 59 道 OpenEQA 题在 6 套 HM3D 住宅中的四组对照，共 236 条结果，均已完成答案评分与引用审核。各组使用相同的 Qwen3-VL-2B-Instruct MLX 4-bit 回答模型。

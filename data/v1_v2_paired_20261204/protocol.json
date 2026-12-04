@@ -1,0 +1,59 @@
+{
+  "seed": 2026120402,
+  "split": "previously untested development",
+  "base_v1": "e10998e",
+  "base_v2": "ecb3404",
+  "execution": "paired B3, alternating order",
+  "habitat": "common v2 worker; same scene, pose, 960x540 RGB and actions",
+  "model": "Qwen3-VL-8B-Instruct, 0c351dd01ed87e9c1b53cbc748cba10e6187ff3b, BF16 SDPA",
+  "max_actions": 20,
+  "max_answer_images": 4,
+  "v1_output_token_limit": 64,
+  "v2_early_stop": {
+    "threshold": 0.8,
+    "calibrated": false
+  },
+  "cache": "original Conv3d patch memo; reset between arms; no approximation",
+  "questions": [
+    {
+      "id": "c3054a94-e904-4bb5-b7b7-47b14d052d85",
+      "scene": "GLAQ4DNUx5U",
+      "question": "What is the black object next to the black chair?"
+    },
+    {
+      "id": "9d8ffc3b-4f98-4bc2-8fd3-ce696223c7c9",
+      "scene": "tQ5s4ShP627",
+      "question": "What cartoon character is portrayed in the painting to the right of the television in the first bedroom?"
+    },
+    {
+      "id": "b70465b8-53a3-436f-b12f-2d8cdf8f1856",
+      "scene": "GLAQ4DNUx5U",
+      "question": "What is on top of the washing machine?"
+    },
+    {
+      "id": "35c42d77-9cdd-4072-b423-768350e0dbf2",
+      "scene": "GLAQ4DNUx5U",
+      "question": "Could I have a conversation with someone cooking dinner in the kitchen while I sit in the dining room?"
+    },
+    {
+      "id": "6b804083-8b56-4d13-8309-c5cb642b0f87",
+      "scene": "GLAQ4DNUx5U",
+      "question": "Where did I leave my water bottle?"
+    },
+    {
+      "id": "72529064-198f-4cbc-800d-2e5a2476d5c3",
+      "scene": "tQ5s4ShP627",
+      "question": "Where does the dog sleep at night?"
+    },
+    {
+      "id": "206ca121-9185-484d-ab22-acfb082b1359",
+      "scene": "GLAQ4DNUx5U",
+      "question": "How can I dry my towel?"
+    },
+    {
+      "id": "cf5eb398-f811-4345-9f0f-77c72bdcfbf9",
+      "scene": "tQ5s4ShP627",
+      "question": "Where can I hang my towel so I don't have to leave the shower to dry off?"
+    }
+  ]
+}
