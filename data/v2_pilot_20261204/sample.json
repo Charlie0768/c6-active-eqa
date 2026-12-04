@@ -1,0 +1,24 @@
+{
+  "sampling_seed": 20261204,
+  "method": "one random development question per scene, then one from the remaining pool",
+  "size": 3,
+  "threads": 4,
+  "exact_cache": true,
+  "questions": [
+    {
+      "question_id": "d2f68af9-ef54-48cd-8dc2-f2cfff48489b",
+      "scene_id": "GLAQ4DNUx5U",
+      "question": "Is my study desk free from clutter?"
+    },
+    {
+      "question_id": "2d0b6748-bc9d-405a-ad38-6d6711162211",
+      "scene_id": "tQ5s4ShP627",
+      "question": "What can I use to clean up a spill on the bathroom counter?"
+    },
+    {
+      "question_id": "93e19ff9-bfbd-4623-84a3-82c66528477e",
+      "scene_id": "GLAQ4DNUx5U",
+      "question": "What shape is the multicolored chair in the living room?"
+    }
+  ]
+}

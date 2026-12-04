@@ -1,0 +1,100 @@
+{
+  "candidate_patch_mode": "original",
+  "candidate_vision_cache": "patch",
+  "n": 3,
+  "exact_matches": {
+    "answer": 3,
+    "valid_answer_json": 3,
+    "selected_steps": 3,
+    "selected_hashes": 3,
+    "cited_step": 3,
+    "actions_used": 3,
+    "stopped_early": 3,
+    "stop_reason": 3,
+    "raw_answer": 3,
+    "confidence": 3,
+    "trajectory": 3,
+    "trace_content": 3,
+    "decision_text": 3
+  },
+  "original_s": 890.755,
+  "candidate_s": 300.4638,
+  "speedup": 2.964600061638041,
+  "cases": [
+    {
+      "question_id": "2d0b6748-bc9d-405a-ad38-6d6711162211",
+      "condition": "B1_random",
+      "same": {
+        "answer": true,
+        "valid_answer_json": true,
+        "selected_steps": true,
+        "selected_hashes": true,
+        "cited_step": true,
+        "actions_used": true,
+        "stopped_early": true,
+        "stop_reason": true,
+        "raw_answer": true,
+        "confidence": true,
+        "trajectory": true,
+        "trace_content": true,
+        "decision_text": true
+      },
+      "original_answer": "unknown",
+      "candidate_answer": "unknown",
+      "original_cited_step": null,
+      "candidate_cited_step": null,
+      "original_s": 235.8809,
+      "candidate_s": 197.9485
+    },
+    {
+      "question_id": "2d0b6748-bc9d-405a-ad38-6d6711162211",
+      "condition": "B2_guided",
+      "same": {
+        "answer": true,
+        "valid_answer_json": true,
+        "selected_steps": true,
+        "selected_hashes": true,
+        "cited_step": true,
+        "actions_used": true,
+        "stopped_early": true,
+        "stop_reason": true,
+        "raw_answer": true,
+        "confidence": true,
+        "trajectory": true,
+        "trace_content": true,
+        "decision_text": true
+      },
+      "original_answer": "cleaning cloth",
+      "candidate_answer": "cleaning cloth",
+      "original_cited_step": 4,
+      "candidate_cited_step": 4,
+      "original_s": 218.2899,
+      "candidate_s": 32.3609
+    },
+    {
+      "question_id": "2d0b6748-bc9d-405a-ad38-6d6711162211",
+      "condition": "B3_semantic_map",
+      "same": {
+        "answer": true,
+        "valid_answer_json": true,
+        "selected_steps": true,
+        "selected_hashes": true,
+        "cited_step": true,
+        "actions_used": true,
+        "stopped_early": true,
+        "stop_reason": true,
+        "raw_answer": true,
+        "confidence": true,
+        "trajectory": true,
+        "trace_content": true,
+        "decision_text": true
+      },
+      "original_answer": "cleaning cloth",
+      "candidate_answer": "cleaning cloth",
+      "original_cited_step": 3,
+      "candidate_cited_step": 3,
+      "original_s": 436.5842,
+      "candidate_s": 70.1544
+    }
+  ]
+}

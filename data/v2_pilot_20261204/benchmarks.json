@@ -1,0 +1,99 @@
+{
+  "vision_cache": {
+    "vision_cache_output_tokens_exact": true,
+    "vision_cache_hits": 1,
+    "vision_uncached_s": 48.86789086199951,
+    "vision_uncached_encoder_s": 46.773109375,
+    "vision_reused_s": 2.0628475399998933,
+    "vision_cache_speedup": 23.689531055698883,
+    "original_conv3d_patch_s": 46.69015625,
+    "equivalent_patch_linear_probe_s": 0.00024135199964803178,
+    "patch_linear_exact": false,
+    "separate_one_image_encoder_s": 11.687339668000277,
+    "separate_one_image_features_bitwise_equal": false,
+    "patch_linear_max_abs_diff": 0.015625
+  },
+  "split_original_convolution": {
+    "four_image_s": 46.9588219390007,
+    "single_results": [
+      {
+        "exact": true,
+        "seconds": 11.67774498899962,
+        "different_elements": 0,
+        "trial": 1
+      },
+      {
+        "exact": true,
+        "seconds": 11.669660862000455,
+        "different_elements": 0,
+        "trial": 2
+      },
+      {
+        "exact": true,
+        "seconds": 11.576237561999733,
+        "different_elements": 0,
+        "trial": 3
+      },
+      {
+        "exact": true,
+        "seconds": 11.621066138999595,
+        "different_elements": 0,
+        "trial": 4
+      }
+    ],
+    "reordered_two_exact": true,
+    "reordered_two_s": 23.22784392199992
+  },
+  "independent_ranking_batch": {
+    "sequential_s": 94.04251790799935,
+    "batch2_s": 92.73739482500059,
+    "speedup": 1.0140733205354926,
+    "sequential_vision_s": 92.84372265625001,
+    "batched_vision_s": 91.88971875,
+    "raw_text_equal": true,
+    "json_equal": true,
+    "original": [
+      "{\"scores\":[0.3, 0.0, 1.0, 1.0]}",
+      "{\"scores\":[0.0, 0.0, 0.7, 0.7]}"
+    ],
+    "batched": [
+      "{\"scores\":[0.3, 0.0, 1.0, 1.0]}",
+      "{\"scores\":[0.0, 0.0, 0.7, 0.7]}"
+    ]
+  },
+  "candidate_linear_operator": {
+    "samples": {
+      "1": {
+        "original_s": 11.367163666000124,
+        "variants": {
+          "linear_bf16": {
+            "time_s": 0.0005764490006185952,
+            "bitwise_equal": false,
+            "different_elements": 1268,
+            "max_abs_diff": 0.0078125
+          },
+          "linear_fp32": {
+            "time_s": 0.058189823000248,
+            "bitwise_equal": false,
+            "different_elements": 371,
+            "max_abs_diff": 0.0078125
+          },
+          "conv2d": {
+            "time_s": 0.17476208100015356,
+            "bitwise_equal": false,
+            "different_elements": 455784,
+            "max_abs_diff": 0.03125
+          },
+          "channels_last_3d": {
+            "time_s": 0.010751614000582776,
+            "bitwise_equal": false,
+            "different_elements": 455703,
+            "max_abs_diff": 0.03125
+          }
+        }
+      }
+    },
+    "candidate": "linear_fp32",
+    "operator_bitwise_in_probe": false
+  }
+}

@@ -2,7 +2,7 @@
 
 适用分支：`v2-active-eqa`。目标：在 Linux 单卡 RTX 5090 D v2 24 GB 上完成开发集校准、59 题五组正式对照、早停消融、LLM-Match 评测与回放。
 
-> 本文只描述机房操作。代码上传 GitHub 已在本机完成，机房不需要再上传代码。
+> 每次预约仅三小时、机器重启后清空时，先看 [2026-12-04 工作站交接](V2_WORKSTATION_HANDOFF.md)。其中记录了 5090 实测、精确缓存入口、离线恢复和续跑流程。
 
 ## 0. 前置检查清单
 
@@ -14,20 +14,10 @@
 
 ## 1. 获取代码
 
-仓库为私有，需要认证。
-
-在线（推荐）：
+公开读取可以直接克隆：
 
 ```bash
-gh auth login
-gh repo clone Charlie0768/c6-active-eqa c6-active-eqa-v2 -- --branch v2-active-eqa
-cd c6-active-eqa-v2
-```
-
-或 git + PAT：
-
-```bash
-git clone -b v2-active-eqa https://<你的PAT>@github.com/Charlie0768/c6-active-eqa.git c6-active-eqa-v2
+git clone --branch v2-active-eqa https://github.com/Charlie0768/c6-active-eqa.git c6-active-eqa-v2
 cd c6-active-eqa-v2
 ```
 

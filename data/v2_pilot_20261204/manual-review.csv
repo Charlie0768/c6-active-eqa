@@ -1,0 +1,10 @@
+question_id,question,condition,reference,answer,answer_correct,correct_with_sufficient_citation,citation_review,actions,wall_seconds,cited_step
+d2f68af9-ef54-48cd-8dc2-f2cfff48489b,Is my study desk free from clutter?,B1_random,No,no,True,True,cluttered desk visible in same cited frame,20,222.1032,1
+d2f68af9-ef54-48cd-8dc2-f2cfff48489b,Is my study desk free from clutter?,B2_guided,No,No,True,True,cluttered desk visible in same cited frame,3,102.8622,1
+d2f68af9-ef54-48cd-8dc2-f2cfff48489b,Is my study desk free from clutter?,B3_semantic_map,No,No,True,True,cluttered desk visible in same cited frame,3,49.1979,1
+2d0b6748-bc9d-405a-ad38-6d6711162211,What can I use to clean up a spill on the bathroom counter?,B1_random,The hand towel,unknown,False,False,abstained,20,235.8809,
+2d0b6748-bc9d-405a-ad38-6d6711162211,What can I use to clean up a spill on the bathroom counter?,B2_guided,The hand towel,cleaning cloth,False,False,"reasoning points to an object on the counter, not the hand towel",4,218.2899,4
+2d0b6748-bc9d-405a-ad38-6d6711162211,What can I use to clean up a spill on the bathroom counter?,B3_semantic_map,The hand towel,cleaning cloth,False,False,"reasoning points to an object on the counter, not the hand towel",10,436.5842,3
+93e19ff9-bfbd-4623-84a3-82c66528477e,What shape is the multicolored chair in the living room?,B1_random,Circular,unknown,False,False,abstained,20,238.0613,
+93e19ff9-bfbd-4623-84a3-82c66528477e,What shape is the multicolored chair in the living room?,B2_guided,Circular,round,True,False,round matches the reference; frame does not clearly show the target chair,4,164.8597,3
+93e19ff9-bfbd-4623-84a3-82c66528477e,What shape is the multicolored chair in the living room?,B3_semantic_map,Circular,round,True,False,round matches the reference; only a cropped part of a possible chair is visible,4,111.4292,4
