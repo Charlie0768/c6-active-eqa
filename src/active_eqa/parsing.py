@@ -148,6 +148,52 @@ def canonicalize_action(value: Any, allowed: tuple[str, ...]) -> str | None:
     return None
 
 
+def parse_normalized_bbox(value: Any) -> tuple[float, float, float, float] | None:
+    """Parse a 2D bounding box [x1, y1, x2, y2] in either [0, 1] or Qwen [0, 1000] scale.
+
+    Returns normalized (x1, y1, x2, y2) in [0.0, 1.0], or None if invalid/absent.
+    """
+    if value is None or isinstance(value, bool):
+        return None
+    coords: list[float] = []
+    if isinstance(value, (list, tuple)) and len(value) == 4:
+        for item in value:
+            if isinstance(item, bool):
+                return None
+            if isinstance(item, (int, float)):
+                coords.append(float(item))
+            elif isinstance(item, str):
+                m = re.search(r"-?\d+(?:\.\d+)?", item)
+                if not m:
+                    return None
+                coords.append(float(m.group(0)))
+            else:
+                return None
+    elif isinstance(value, str):
+        nums = re.findall(r"-?\d+(?:\.\d+)?", value)
+        if len(nums) != 4:
+            return None
+        coords = [float(n) for n in nums]
+    else:
+        return None
+
+    max_val = max(coords)
+    min_val = min(coords)
+    if min_val < 0.0:
+        return None
+    if max_val > 1.0:
+        scale = 1000.0 if max_val <= 1000.0 else max_val
+        coords = [c / scale for c in coords]
+
+    x1 = max(0.0, min(1.0, coords[0]))
+    y1 = max(0.0, min(1.0, coords[1]))
+    x2 = max(0.0, min(1.0, coords[2]))
+    y2 = max(0.0, min(1.0, coords[3]))
+    if x2 - x1 < 0.02 or y2 - y1 < 0.02:
+        return None
+    return (round(x1, 4), round(y1, 4), round(x2, 4), round(y2, 4))
+
+
 def parse_grounded_answer(raw: str, num_frames: int) -> tuple[str, int, float, str, bool]:
     """Parse final/verification answer JSON: returns (answer, frame_1based, confidence, reasoning, valid)."""
     obj = extract_json_object(raw)

@@ -3,7 +3,8 @@ from __future__ import annotations
 
 import csv
 import json
-from collections import Counter
+import statistics
+from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any
 
@@ -150,6 +151,8 @@ def evaluate_episodes(
                 "question_id": qid,
                 "scene_id": ep.get("scene_id", ""),
                 "condition": cond,
+                "seed": ep.get("seed"),
+                "used_crop_zoom": bool(ep.get("used_crop_zoom", False)),
                 "question": ep["question"],
                 "reference_answers": refs,
                 "answer": ep["answer"],
@@ -181,7 +184,7 @@ def evaluate_episodes(
             }
         )
 
-    # Aggregate per condition
+    # Aggregate per condition (with multi-seed mean +/- std when multiple seeds exist)
     conditions = list(dict.fromkeys(r["condition"] for r in scored_rows))
     summary: dict[str, dict[str, Any]] = {}
     for cond in conditions:
@@ -189,6 +192,33 @@ def evaluate_episodes(
         n = len(grp)
         correct_grp = [r for r in grp if r["binary_correct"]]
         outcomes = Counter(r["outcome"] for r in grp)
+
+        by_seed: dict[Any, list[dict[str, Any]]] = defaultdict(list)
+        for r in grp:
+            by_seed[r.get("seed")].append(r)
+        distinct_seeds = [s for s in by_seed if s is not None]
+        seed_stats: dict[str, Any] = {}
+        if len(distinct_seeds) > 1:
+            per_seed_acc = [
+                100.0 * sum(x["binary_correct"] for x in by_seed[s]) / len(by_seed[s])
+                for s in distinct_seeds
+            ]
+            per_seed_llm = [
+                100.0 * sum(x["llm_match"] for x in by_seed[s]) / len(by_seed[s])
+                for s in distinct_seeds
+            ]
+            per_seed_eff = [
+                100.0 * sum(x["efficiency_llm_match"] for x in by_seed[s]) / len(by_seed[s])
+                for s in distinct_seeds
+            ]
+            seed_stats = {
+                "seed_count": len(distinct_seeds),
+                "seeds": sorted(distinct_seeds),
+                "accuracy_std_pct": round(statistics.stdev(per_seed_acc), 2),
+                "llm_match_std_pct": round(statistics.stdev(per_seed_llm), 2),
+                "efficiency_llm_std_pct": round(statistics.stdev(per_seed_eff), 2),
+            }
+
         summary[cond] = {
             "n": n,
             "accuracy_pct": round(100.0 * len(correct_grp) / n, 2),
@@ -201,6 +231,7 @@ def evaluate_episodes(
                 else None
             ),
             "early_stop_rate_pct": round(100.0 * sum(r["stopped_early"] for r in grp) / n, 2),
+            "crop_zoom_rate_pct": round(100.0 * sum(r["used_crop_zoom"] for r in grp) / n, 2),
             "efficiency_binary_pct": round(100.0 * sum(r["efficiency_binary"] for r in grp) / n, 2),
             "efficiency_llm_pct": round(100.0 * sum(r["efficiency_llm_match"] for r in grp) / n, 2),
             "spl_llm_pct": round(100.0 * sum(r["spl_llm_match"] for r in grp) / n, 2),
@@ -212,25 +243,31 @@ def evaluate_episodes(
             "failure_counts": {k: outcomes.get(k, 0) for k in FAILURE_TAXONOMY},
             "success_count": outcomes.get("success", 0),
             "correct_ungrounded_count": outcomes.get("correct_ungrounded_citation", 0),
+            **seed_stats,
         }
 
-    # Paired win/loss/tie matrix vs baseline conditions
+    # Paired win/loss/tie matrix vs baseline conditions (averaging across seeds per question when multi-seed)
     paired: dict[str, dict[str, int]] = {}
-    by_qid_cond = {(r["question_id"], r["condition"]): r for r in scored_rows}
+    by_qid_cond_list: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
+    for r in scored_rows:
+        by_qid_cond_list[(r["question_id"], r["condition"])].append(r)
     qids = sorted({r["question_id"] for r in scored_rows})
     for i, c1 in enumerate(conditions):
         for c2 in conditions[i + 1 :]:
             wins = losses = ties_both_ok = ties_both_bad = 0
             for qid in qids:
-                r1 = by_qid_cond.get((qid, c1))
-                r2 = by_qid_cond.get((qid, c2))
-                if not r1 or not r2:
+                g1 = by_qid_cond_list.get((qid, c1))
+                g2 = by_qid_cond_list.get((qid, c2))
+                if not g1 or not g2:
                     continue
-                if r2["llm_match"] > r1["llm_match"] + 1e-6:
+                m1 = sum(x["llm_match"] for x in g1) / len(g1)
+                m2 = sum(x["llm_match"] for x in g2) / len(g2)
+                ok2 = (sum(x["binary_correct"] for x in g2) / len(g2)) >= 0.5
+                if m2 > m1 + 1e-6:
                     wins += 1
-                elif r1["llm_match"] > r2["llm_match"] + 1e-6:
+                elif m1 > m2 + 1e-6:
                     losses += 1
-                elif r2["binary_correct"]:
+                elif ok2:
                     ties_both_ok += 1
                 else:
                     ties_both_bad += 1
@@ -256,10 +293,25 @@ def render_markdown_report(report: dict[str, Any]) -> str:
         "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for cond, s in summary.items():
+        acc_str = (
+            f"{s['accuracy_pct']:.1f} ± {s['accuracy_std_pct']:.1f}"
+            if "accuracy_std_pct" in s
+            else f"{s['accuracy_pct']:.1f}"
+        )
+        llm_str = (
+            f"{s['llm_match_pct']:.1f} ± {s['llm_match_std_pct']:.1f}"
+            if "llm_match_std_pct" in s
+            else f"{s['llm_match_pct']:.1f}"
+        )
+        eff_str = (
+            f"{s['efficiency_llm_pct']:.1f} ± {s['efficiency_llm_std_pct']:.1f}"
+            if "efficiency_llm_std_pct" in s
+            else f"{s['efficiency_llm_pct']:.1f}"
+        )
         lines.append(
-            f"| `{cond}` | {s['n']} | {s['accuracy_pct']:.1f} | {s['grounded_accuracy_pct']:.1f} | "
-            f"{s['llm_match_pct']:.1f} | {s['mean_actions']:.2f} | {s['early_stop_rate_pct']:.1f} | "
-            f"{s['efficiency_llm_pct']:.1f} | {s['mean_vlm_calls']:.1f} | {s['mean_collisions']:.2f} |"
+            f"| `{cond}` | {s['n']} | {acc_str} | {s['grounded_accuracy_pct']:.1f} | "
+            f"{llm_str} | {s['mean_actions']:.2f} | {s['early_stop_rate_pct']:.1f} | "
+            f"{eff_str} | {s['mean_vlm_calls']:.1f} | {s['mean_collisions']:.2f} |"
         )
 
     lines.extend(

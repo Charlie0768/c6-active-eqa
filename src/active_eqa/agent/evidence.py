@@ -34,6 +34,75 @@ def visual_distance(vec_a: list[float], vec_b: list[float]) -> float:
     return sum(abs(a - b) for a, b in zip(vec_a, vec_b)) / len(vec_a)
 
 
+def crop_target_region(
+    image_path: str | Path,
+    bbox_norm: tuple[float, float, float, float],
+    output_path: str | Path,
+    *,
+    margin: float = 0.22,
+    max_area_ratio: float = 0.72,
+    min_crop_px: int = 128,
+) -> Path | None:
+    """Crop a padded high-resolution close-up around normalized bbox (x1, y1, x2, y2).
+
+    Returns the saved crop Path, or None if the box already covers most of the image
+    (so zooming adds no value) or the source image is unavailable.
+    """
+    src = Path(image_path)
+    if not src.is_file():
+        return None
+    x1, y1, x2, y2 = bbox_norm
+    bw = x2 - x1
+    bh = y2 - y1
+    if bw <= 0.02 or bh <= 0.02 or (bw * bh) >= max_area_ratio:
+        return None
+
+    out = Path(output_path)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with Image.open(src) as img:
+        w, h = img.size
+        pad_x = bw * margin
+        pad_y = bh * margin
+        cx1 = max(0.0, x1 - pad_x)
+        cy1 = max(0.0, y1 - pad_y)
+        cx2 = min(1.0, x2 + pad_x)
+        cy2 = min(1.0, y2 + pad_y)
+
+        px1 = max(0, int(round(cx1 * w)))
+        py1 = max(0, int(round(cy1 * h)))
+        px2 = min(w, int(round(cx2 * w)))
+        py2 = min(h, int(round(cy2 * h)))
+
+        # Enforce minimum pixel dimensions while keeping box centered
+        if px2 - px1 < min_crop_px and w >= min_crop_px:
+            mid = (px1 + px2) // 2
+            half = min_crop_px // 2
+            px1 = max(0, min(w - min_crop_px, mid - half))
+            px2 = px1 + min_crop_px
+        if py2 - py1 < min_crop_px and h >= min_crop_px:
+            mid = (py1 + py2) // 2
+            half = min_crop_px // 2
+            py1 = max(0, min(h - min_crop_px, mid - half))
+            py2 = py1 + min_crop_px
+
+        if px2 <= px1 or py2 <= py1:
+            return None
+
+        cropped = img.crop((px1, py1, px2, py2))
+        # Preserve optional synthetic PNG metadata if present so offline tests stay vision-aware
+        pnginfo = None
+        if "visible_scene_json" in img.info:
+            from PIL.PngImagePlugin import PngInfo
+
+            pnginfo = PngInfo()
+            pnginfo.add_text("visible_scene_json", str(img.info["visible_scene_json"]))
+        if pnginfo is not None:
+            cropped.save(out, pnginfo=pnginfo)
+        else:
+            cropped.save(out)
+    return out
+
+
 class EvidenceBuffer:
     """Online keyframe store with perceptual deduplication and MMR evidence selection."""
 
@@ -131,9 +200,12 @@ class EvidenceBuffer:
         *,
         batch_size: int = 4,
         telemetry: TelemetryStats | None = None,
+        only_unscored: bool = True,
     ) -> None:
-        """Batch-score any distinct frames whose relevance has not yet been evaluated (used by B1/Frontier)."""
-        distinct = [f for f in self.distinct_frames() if f.relevance_score <= 0.0]
+        """Batch-score distinct frames with the dedicated relevance ranker (fair across B1/B2/B3)."""
+        distinct = self.distinct_frames()
+        if only_unscored:
+            distinct = [f for f in distinct if f.relevance_score <= 0.0]
         for offset in range(0, len(distinct), batch_size):
             chunk = distinct[offset : offset + batch_size]
             prompt = build_batch_relevance_prompt(question, spec, len(chunk))
@@ -148,8 +220,14 @@ class EvidenceBuffer:
             scores = parsed.get("scores") if isinstance(parsed, dict) else None
             if isinstance(scores, list) and len(scores) == len(chunk):
                 for frame, raw_score in zip(chunk, scores):
-                    frame.relevance_score = clamp_float(raw_score, 0.0, 1.0, default=0.0)
-                    frame.condition_match = frame.relevance_score
+                    new_score = clamp_float(raw_score, 0.0, 1.0, default=0.0)
+                    if only_unscored:
+                        frame.relevance_score = new_score
+                        frame.condition_match = new_score
+                    else:
+                        # Blend dedicated comparative batch ranker (0.75) with online nav score (0.25)
+                        frame.relevance_score = round(0.75 * new_score + 0.25 * frame.relevance_score, 4)
+                        frame.condition_match = round(0.75 * new_score + 0.25 * frame.condition_match, 4)
 
     def select_top_k(
         self,

@@ -112,6 +112,27 @@ class MockVLMBackend(VLMBackend):
             scores = [round(self._score_marker(m, q_tokens)[0], 2) for m in markers]
             return json.dumps({"scores": scores})
 
+        # 4b. Visual frontier selection (B3 multi-image doorway/corridor chooser)
+        if '"chosen_candidate"' in prompt or tag == "visual_frontier":
+            best_idx = 1
+            best_rel = -1.0
+            for idx, m in enumerate(markers, 1):
+                rel, _, _, _ = self._score_marker(m, q_tokens)
+                if rel > best_rel:
+                    best_rel = rel
+                    best_idx = idx
+            return json.dumps(
+                {
+                    "chosen_candidate": best_idx,
+                    "confidence": round(max(0.55, best_rel), 2),
+                    "reason": f"Candidate {best_idx} shows the strongest visual cue toward the target room.",
+                }
+            )
+
+        # 5a. Crop & Zoom fine-grained verification
+        if "high-resolution zoomed close-up" in low or tag == "crop_zoom":
+            return self._mock_crop_zoom(markers, q_tokens, question)
+
         # 5. CTV / Grounded Answer Verification
         if "think step-by-step before answering" in low or tag in ("verify", "answer", "b0_answer"):
             return self._mock_verify_answer(markers, q_tokens, question)
@@ -232,6 +253,8 @@ class MockVLMBackend(VLMBackend):
             return json.dumps(
                 {
                     "reasoning": "None of the supplied frames clearly show the target object.",
+                    "target_present": False,
+                    "target_bbox": None,
                     "conditions_verified": False,
                     "sufficient": False,
                     "confidence": 0.15,
@@ -248,6 +271,8 @@ class MockVLMBackend(VLMBackend):
         return json.dumps(
             {
                 "reasoning": f"Frame {best_idx} shows the target in the {best_marker.get('room', 'room')} at {dist:.1f}m.",
+                "target_present": True,
+                "target_bbox": [300, 300, 700, 720],
                 "conditions_verified": True,
                 "sufficient": clear,
                 "confidence": conf,
@@ -255,6 +280,34 @@ class MockVLMBackend(VLMBackend):
                 "frame": best_idx if clear else 0,
                 "needs_micro_focus": not clear,
                 "focus_direction": "MoveAhead" if not clear else None,
+            }
+        )
+
+    @staticmethod
+    def _mock_crop_zoom(markers: list[dict[str, Any]], q_tokens: set[str], question: str) -> str:
+        m = markers[-1] if markers else (markers[0] if markers else {})
+        if not m or not m.get("target_in_view"):
+            return json.dumps(
+                {
+                    "reasoning": "Close-up crop does not confirm the primary target.",
+                    "target_present": False,
+                    "conditions_verified": False,
+                    "sufficient": False,
+                    "confidence": 0.2,
+                    "answer": "unknown",
+                    "keep_citation": False,
+                }
+            )
+        vis_fact = str(m.get("visible_fact", "yes"))
+        return json.dumps(
+            {
+                "reasoning": f"High-resolution crop confirms {vis_fact} in {m.get('room', 'room')}.",
+                "target_present": True,
+                "conditions_verified": True,
+                "sufficient": True,
+                "confidence": 0.95,
+                "answer": vis_fact,
+                "keep_citation": True,
             }
         )
 

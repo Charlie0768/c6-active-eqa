@@ -28,7 +28,7 @@ from active_eqa.runner import (
     make_habitat_env_factory,
     run_resumable_batch,
 )
-from active_eqa.schemas import ConditionName, Pose
+from active_eqa.schemas import ALLOWED_ACTIONS, CORE_ACTIONS, ConditionName, Pose
 from active_eqa.viz import (
     generate_html_replay_dashboard,
     render_condition_comparison_png,
@@ -60,7 +60,7 @@ def _make_backend_from_args(args: argparse.Namespace, *, prefix: str = ""):
         return create_backend(
             "cuda",
             model_dir=getattr(args, f"{prefix}model"),
-            max_pixels=getattr(args, "max_pixels", 640 * 360),
+            max_pixels=getattr(args, "max_pixels", 960 * 540),
         )
     return create_backend(
         kind,
@@ -178,11 +178,15 @@ def cmd_run(args: argparse.Namespace) -> None:
         budget=args.budget,
         max_answer_frames=args.max_frames,
         seed=args.seed,
+        allowed_actions=ALLOWED_ACTIONS if args.allow_pitch else CORE_ACTIONS,
         stopping=StoppingConfig(
             base_confidence_threshold=args.confidence_threshold,
             allow_early_stop=not args.no_early_stop,
         ),
         enable_micro_focus=not args.no_micro_focus,
+        enable_crop_zoom=not args.no_crop_zoom,
+        enable_visual_frontier=not args.no_visual_frontier,
+        rerank_guided_final=not args.no_final_rerank,
         rank_b1_frames=not args.uniform_b1,
     )
     env_factory = make_habitat_env_factory(
@@ -199,6 +203,7 @@ def cmd_run(args: argparse.Namespace) -> None:
             agent_config=agent_cfg,
             run_dir=Path(args.run),
             env_factory=env_factory,
+            random_seeds=args.random_seeds or [args.seed],
         )
     finally:
         backend.close()
@@ -330,7 +335,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_run.add_argument("--model", default="models/workstation-qwen3-vl-8b")
     p_run.add_argument("--api-base", default=None)
     p_run.add_argument("--api-key", default=None)
-    p_run.add_argument("--max-pixels", type=int, default=640 * 360)
+    p_run.add_argument("--max-pixels", type=int, default=960 * 540)
     p_run.add_argument("--habitat-python", default="runs/habitat-env/bin/python")
     p_run.add_argument("--test-manifest", default="data/hm3d_test_v1.json")
     p_run.add_argument("--plan", default="data/hm3d_episode_plan.json")
@@ -338,11 +343,21 @@ def build_parser() -> argparse.ArgumentParser:
     p_run.add_argument("--question-id", action="append", default=[])
     p_run.add_argument("--conditions", nargs="*", choices=[c.value for c in ALL_CONDITIONS])
     p_run.add_argument("--budget", type=int, default=20)
-    p_run.add_argument("--max-frames", type=int, default=4)
+    p_run.add_argument("--max-frames", type=int, default=6)
     p_run.add_argument("--seed", type=int, default=17)
+    p_run.add_argument(
+        "--random-seeds",
+        nargs="+",
+        type=int,
+        default=None,
+        help="Optional list of seeds for B1_random variance reporting (e.g. --random-seeds 17 42 99)",
+    )
     p_run.add_argument("--confidence-threshold", type=float, default=0.80)
     p_run.add_argument("--no-early-stop", action="store_true", help="Ablation: force full 20-action budget")
     p_run.add_argument("--no-micro-focus", action="store_true", help="Ablation: disable 1-2 step micro-focus")
+    p_run.add_argument("--no-crop-zoom", action="store_true", help="Ablation: disable BBox Crop & Zoom verification")
+    p_run.add_argument("--no-visual-frontier", action="store_true", help="Ablation: disable B3 visual frontier chooser")
+    p_run.add_argument("--no-final-rerank", action="store_true", help="Ablation: skip dedicated final batch rerank on B2/B3")
     p_run.add_argument("--uniform-b1", action="store_true", help="Use v1 uniform 4-frame sampling on B1")
     p_run.add_argument("--allow-pitch", action="store_true", help="Enable LookUp/LookDown in Habitat")
     p_run.set_defaults(func=cmd_run)

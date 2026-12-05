@@ -15,8 +15,8 @@ if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
 from active_eqa.agent.cati import extract_target_spec
-from active_eqa.agent.evidence import EvidenceBuffer
-from active_eqa.agent.policies import ActiveEQAAgent, AgentConfig
+from active_eqa.agent.evidence import EvidenceBuffer, crop_target_region
+from active_eqa.agent.policies import ActiveEQAAgent, AgentConfig, _run_ctv_verification
 from active_eqa.agent.stopping import CalibratedStopper, StoppingConfig, calibrate_stopping_threshold
 from active_eqa.backends import MockVLMBackend, create_backend
 from active_eqa.env.synthetic import SyntheticRoomEnv, build_demo_episodes
@@ -36,9 +36,22 @@ from active_eqa.mapping.semantic_map import (
     turn_actions_between,
     yaw_deg_to_cardinal,
 )
-from active_eqa.parsing import canonicalize_action, extract_json_object, parse_grounded_answer
+from active_eqa.parsing import (
+    canonicalize_action,
+    extract_json_object,
+    parse_grounded_answer,
+    parse_normalized_bbox,
+)
 from active_eqa.runner import EpisodeJob, load_hm3d_jobs, run_resumable_batch
-from active_eqa.schemas import ConditionName, Pose, StepObservation, TelemetryStats, VerificationResult
+from active_eqa.schemas import (
+    ConditionName,
+    EvidenceFrame,
+    Pose,
+    StepObservation,
+    TargetSpec,
+    TelemetryStats,
+    VerificationResult,
+)
 from active_eqa.viz import (
     generate_html_replay_dashboard,
     render_condition_comparison_png,
@@ -323,6 +336,179 @@ class EndToEndPipelineTest(unittest.TestCase):
         self.assertEqual(sigma, 5)
         sigma_abs, _ = rule_match_score("unknown", ["blue"])
         self.assertEqual(sigma_abs, 1)
+
+
+class V21AccuracyUpgradesTest(unittest.TestCase):
+    def test_bbox_parsing_and_highres_crop_zoom(self):
+        self.assertEqual(parse_normalized_bbox([200, 300, 600, 750]), (0.2, 0.3, 0.6, 0.75))
+        self.assertEqual(parse_normalized_bbox([0.1, 0.2, 0.5, 0.6]), (0.1, 0.2, 0.5, 0.6))
+        self.assertIsNone(parse_normalized_bbox([500, 500, 505, 505]))  # too small
+        self.assertIsNone(parse_normalized_bbox(None))
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            img_path = root / "step-01.png"
+            Image.new("RGB", (960, 540), (40, 80, 140)).save(img_path)
+
+            # Sub-frame box should produce a high-res crop
+            crop = crop_target_region(img_path, (0.25, 0.25, 0.55, 0.65), root / "crops" / "c1.png")
+            self.assertIsNotNone(crop)
+            assert crop is not None
+            self.assertTrue(crop.is_file())
+            with Image.open(crop) as cropped_img:
+                self.assertGreaterEqual(cropped_img.width, 128)
+                self.assertLess(cropped_img.width, 960)
+
+            # Nearly full-frame box should skip unnecessary cropping
+            skipped = crop_target_region(img_path, (0.0, 0.0, 0.95, 0.95), root / "crops" / "c2.png")
+            self.assertIsNone(skipped)
+
+    def test_target_presence_gate_and_crop_zoom_rejection(self):
+        stopper = CalibratedStopper(StoppingConfig(base_confidence_threshold=0.80, require_target_present=True))
+        hallucinated = VerificationResult(
+            sufficient=True,
+            confidence=0.95,
+            answer="A circular window",
+            cited_frame_index=1,
+            cited_step=2,
+            conditions_verified=True,
+            target_present=False,
+        )
+        ok, reason = stopper.should_stop(hallucinated, actions_used=3, budget=20)
+        self.assertFalse(ok)
+        self.assertEqual(reason, "target_not_grounded")
+
+        # Crop & Zoom rejecting a false positive prevents hallucinated early stop
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            img_path = root / "step-02.png"
+            Image.new("RGB", (960, 540), (100, 100, 100)).save(img_path)
+            frame = EvidenceFrame(
+                step=2,
+                image_path=str(img_path),
+                sha256="abc",
+                pose=Pose((0.0, 0.0, 0.0), (1.0, 0.0, 0.0, 0.0)),
+                relevance_score=0.85,
+            )
+            spec = TargetSpec(
+                question="What is on top of the washing machine?",
+                targets=["washing machine", "dryer"],
+                conditions=["on top of washing machine"],
+                expected_rooms=["laundry room"],
+                query_type="location",
+            )
+            scripted_backend = MockVLMBackend(
+                scripted=[
+                    json.dumps(
+                        {
+                            "reasoning": "Looks like a round thing",
+                            "target_present": True,
+                            "target_bbox": [300, 200, 600, 500],
+                            "conditions_verified": True,
+                            "sufficient": True,
+                            "confidence": 0.95,
+                            "answer": "A circular window",
+                            "frame": 1,
+                        }
+                    ),
+                    json.dumps(
+                        {
+                            "reasoning": "Close-up shows a living-room window, no washing machine.",
+                            "target_present": False,
+                            "conditions_verified": False,
+                            "sufficient": False,
+                            "confidence": 0.15,
+                            "answer": "unknown",
+                            "keep_citation": False,
+                        }
+                    ),
+                ]
+            )
+            tel = TelemetryStats()
+            ver = _run_ctv_verification(
+                question=spec.question,
+                spec=spec,
+                selected_frames=[frame],
+                backend=scripted_backend,
+                telemetry=tel,
+                is_final_answer=False,
+                enable_crop_zoom=True,
+            )
+            self.assertTrue(ver.used_crop_zoom)
+            self.assertFalse(ver.sufficient)
+            self.assertFalse(ver.target_present)
+            self.assertEqual(ver.answer, "unknown")
+            self.assertEqual(tel.calls_by_tag.get("crop_zoom"), 1)
+
+    def test_visual_frontier_anchor_and_multiseed_b1_variance(self):
+        specs = build_demo_episodes()[:2]
+        spec_map = {s.question_id: s for s in specs}
+        jobs = [
+            EpisodeJob(
+                question_id=s.question_id,
+                question=s.question,
+                scene_id=s.scene_id,
+                start_id=s.start_id,
+                start_pose=Pose((s.start_xz[0], 0.05, s.start_xz[1]), (1.0, 0.0, 0.0, 0.0)),
+                reference_answers=s.reference_answers,
+            )
+            for s in specs
+        ]
+        backend = create_backend("mock")
+        cfg = AgentConfig(
+            budget=20,
+            max_answer_frames=6,
+            enable_crop_zoom=True,
+            enable_visual_frontier=True,
+            rerank_guided_final=True,
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            run_dir = Path(tmp) / "multiseed"
+
+            def env_factory(job: EpisodeJob, _cond: ConditionName, frames_dir: Path):
+                return SyntheticRoomEnv(spec_map[job.question_id], frames_dir, budget=20)
+
+            episodes = run_resumable_batch(
+                jobs=jobs,
+                conditions=[ConditionName.B1_RANDOM, ConditionName.B3_SEMANTIC_MAP],
+                backend=backend,
+                agent_config=cfg,
+                run_dir=run_dir,
+                env_factory=env_factory,
+                random_seeds=[17, 42, 99],
+                verbose=False,
+            )
+            # 2 questions * (3 seeds for B1_random + 1 for B3_semantic_map) = 8 episodes
+            self.assertEqual(len(episodes), 8)
+            refs = {s.question_id: s.reference_answers for s in specs}
+            report = evaluate_episodes(episodes, refs, judge=OpenEQAJudge(backend))
+            b1_summary = report["summary"]["B1_random"]
+            self.assertEqual(b1_summary["seed_count"], 3)
+            self.assertIn("llm_match_std_pct", b1_summary)
+            md = render_markdown_report(report)
+            self.assertIn("±", md)
+
+        # Verify SpatialSemanticMap attaches directional RGB anchor views to frontiers
+        smap = SpatialSemanticMap(origin_xz=(0.0, 0.0), resolution_m=0.25)
+        pose_north = Pose((0.0, 0.0, 0.0), (1.0, 0.0, 0.0, 0.0))
+        smap.update_from_step(pose_north, action=None, collided=False)
+        smap.add_semantic_observation(
+            step=0,
+            pose=pose_north,
+            room="hallway",
+            objects=["doorway"],
+            note="Corridor north",
+            relevance=0.6,
+            condition_match=0.5,
+            image_path="step-00.png",
+            sha256="h0",
+        )
+        frontiers = smap.extract_frontiers(pose_north, max_candidates=4)
+        north_f = next((f for f in frontiers if f.cell == (0, -1)), None)
+        self.assertIsNotNone(north_f)
+        assert north_f is not None
+        self.assertEqual(north_f.anchor_step, 0)
+        self.assertEqual(north_f.anchor_image_path, "step-00.png")
 
 
 if __name__ == "__main__":

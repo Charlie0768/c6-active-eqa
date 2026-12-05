@@ -90,6 +90,8 @@ class FrontierCandidate:
     nearest_room: str
     supporting_notes: list[str] = field(default_factory=list)
     planned_actions: list[str] = field(default_factory=list)
+    anchor_step: int | None = None
+    anchor_image_path: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -102,6 +104,8 @@ class FrontierCandidate:
             "nearest_room": self.nearest_room,
             "supporting_notes": self.supporting_notes,
             "planned_actions": self.planned_actions,
+            "anchor_step": self.anchor_step,
+            "anchor_image_path": self.anchor_image_path,
         }
 
 
@@ -223,6 +227,7 @@ class SpatialSemanticMap:
                 continue
             dist_steps = len(actions)
             sem_score, nearest_room, notes = self._semantic_prior_for_cell(fcell, expected_lower)
+            anchor_step, anchor_img = self._best_anchor_view_for_cell(fcell)
             # Information gain: prefer outward frontiers bordering more unknown space
             unknown_nbs = sum(
                 1 for dx, dz in CARDINAL_DELTAS.values()
@@ -248,6 +253,8 @@ class SpatialSemanticMap:
                     nearest_room=nearest_room,
                     supporting_notes=notes[:2],
                     planned_actions=actions,
+                    anchor_step=anchor_step,
+                    anchor_image_path=anchor_img,
                 )
             )
 
@@ -298,6 +305,30 @@ class SpatialSemanticMap:
 
         supporting.sort(key=lambda pair: pair[0], reverse=True)
         return max(0.15, min(1.0, best_val)), nearest_room, [txt for _, txt in supporting[:2]]
+
+    def _best_anchor_view_for_cell(self, cell: tuple[int, int]) -> tuple[int | None, str | None]:
+        """Find the best recorded RGB observation looking toward an unexplored frontier cell."""
+        best_score = -1.0
+        best_node: SemanticObservationNode | None = None
+        for node in self.nodes:
+            if not node.image_path:
+                continue
+            dx = cell[0] - node.cell[0]
+            dz = cell[1] - node.cell[1]
+            dist = math.hypot(dx, dz)
+            if dist > 6.0:
+                continue
+            hdx, hdz = CARDINAL_DELTAS[node.heading]
+            cos_align = (dx * hdx + dz * hdz) / dist if dist > 1e-6 else 1.0
+            if cos_align < 0.35:
+                continue
+            score = cos_align * math.exp(-0.15 * dist) + 0.1 * node.relevance
+            if score > best_score:
+                best_score = score
+                best_node = node
+        if best_node is None:
+            return None, None
+        return best_node.step, best_node.image_path
 
     def plan_actions_to(
         self,

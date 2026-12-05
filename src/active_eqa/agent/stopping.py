@@ -21,6 +21,7 @@ class StoppingConfig:
     verify_trigger_relevance: float = 0.65
     min_actions_before_stop: int = 1
     require_conditions_verified: bool = True
+    require_target_present: bool = True
     late_budget_relaxation: float = 0.12  # Smoothly relaxes threshold in final 25% of budget
     max_micro_focus_steps: int = 2
     allow_early_stop: bool = True
@@ -65,6 +66,8 @@ class CalibratedStopper:
             return False, "abstained_answer"
         if verification.cited_step is None:
             return False, "missing_grounded_citation"
+        if self.config.require_target_present and not verification.target_present:
+            return False, "target_not_grounded"
         if self.config.require_conditions_verified and not verification.conditions_verified:
             return False, "conditions_unverified"
 
@@ -79,15 +82,12 @@ class CalibratedStopper:
         *,
         actions_left: int,
         micro_focus_used: int,
+        allowed_actions: tuple[str, ...] = ("MoveAhead", "RotateLeft", "RotateRight"),
     ) -> str | None:
         """Return a 1-step local focus action when target is partially seen and budget permits."""
         if actions_left <= 1 or micro_focus_used >= self.config.max_micro_focus_steps:
             return None
-        if verification.needs_micro_focus and verification.focus_direction in (
-            "MoveAhead",
-            "RotateLeft",
-            "RotateRight",
-        ):
+        if verification.needs_micro_focus and verification.focus_direction in allowed_actions:
             return verification.focus_direction
         return None
 

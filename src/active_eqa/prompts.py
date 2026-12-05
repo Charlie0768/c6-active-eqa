@@ -6,7 +6,7 @@ from typing import Any
 
 from active_eqa.schemas import TargetSpec
 
-PROMPT_VERSION = "active-eqa-v2.0"
+PROMPT_VERSION = "active-eqa-v2.1"
 
 
 def build_cati_prompt(question: str) -> str:
@@ -97,16 +97,23 @@ def build_verification_prompt(
     memory_notes: list[dict[str, Any]] | None = None,
     *,
     allow_micro_focus: bool = True,
+    is_final_answer: bool = False,
+    allow_pitch: bool = False,
 ) -> str:
-    """Condition-Guided Target Verification (CTV) + Reason-Before-Answering with confidence."""
+    """Condition-Guided Target Verification (CTV) + 2D Grounding BBox + Reason-Before-Answering."""
     frame_desc = (
         "The single photo is frame 1."
         if num_frames == 1
         else f"The photos are numbered frames 1 through {num_frames} in order."
     )
+    focus_dirs = (
+        '"MoveAhead", "RotateLeft", "RotateRight", "LookUp", "LookDown", or null'
+        if allow_pitch
+        else '"MoveAhead", "RotateLeft", "RotateRight", or null'
+    )
     focus_clause = (
         '- "needs_micro_focus": boolean (true if the target is partially visible/far/clipped and 1-2 local moves would clarify it)\n'
-        '- "focus_direction": "MoveAhead", "RotateLeft", "RotateRight", or null\n'
+        f'- "focus_direction": {focus_dirs}\n'
         if allow_micro_focus
         else ""
     )
@@ -116,23 +123,102 @@ def build_verification_prompt(
             "\nSpatial-memory context for these frames (verify strictly against the pixels):\n"
             + json.dumps(memory_notes, ensure_ascii=False)
         )
+
+    if is_final_answer:
+        abstention_policy = (
+            "Exploration has ENDED (no more actions remain). Give your best concise, direct English answer "
+            "strictly grounded in the visible evidence if ANY frame shows direct or partial relevant cues. "
+            'Return "answer": "unknown", "frame": 0 ONLY if none of the photos contain any relevant evidence at all.'
+        )
+    else:
+        abstention_policy = (
+            "We still have exploration budget left. Be STRICT: do NOT guess from a vaguely similar object or room. "
+            "Set \"target_present\": true and \"sufficient\": true ONLY when the primary target object/region itself "
+            "is directly and clearly visible in the cited frame and satisfies the semantic conditions. "
+            "If the target is absent, distant, or ambiguous, set \"sufficient\": false and \"answer\": \"unknown\"."
+        )
+
     return (
         f"{frame_desc} Use ONLY visual evidence in these photos.\n"
         f"Question: {question}\n"
         f"Target specification: {spec.summary_prompt()}{mem_block}\n"
         "Think step-by-step before answering:\n"
-        "1. Identify whether the target object is clearly visible.\n"
-        "2. Check EVERY semantic condition (room, location, color, spatial relation) to avoid confusing similar objects.\n"
-        "3. Decide if visual evidence is sufficient to answer accurately without guessing.\n"
+        "1. Locate the exact primary target object/region in the frames (do not confuse similar objects in another room).\n"
+        "2. Check EVERY semantic condition (room, location, color, spatial relation).\n"
+        "3. Provide the 2D bounding box [x1, y1, x2, y2] in 0..1000 normalized coordinates of the primary target "
+        "or relevant visual evidence region in the cited frame (or null if not visible).\n"
+        f"{abstention_policy}\n"
         "Return ONLY ONE JSON object:\n"
         '- "reasoning": concise 1-2 sentence visual verification\n'
+        '- "target_present": boolean (true ONLY if the primary target or queried scene region is directly visible)\n'
+        '- "target_bbox": [x1, y1, x2, y2] in 0..1000 coordinates inside the cited frame, or null\n'
         '- "conditions_verified": boolean\n'
         '- "sufficient": boolean\n'
-        '- "confidence": float in [0.0, 1.0] (be calibrated: >0.85 only when unambiguous)\n'
+        '- "confidence": float in [0.0, 1.0] (be calibrated: >0.85 only when completely unambiguous)\n'
         '- "answer": concise direct English answer, or "unknown" if insufficient\n'
         f'- "frame": single integer 1..{num_frames} that directly proves the answer, or 0 if answer is "unknown"\n'
         f"{focus_clause}"
-        'Never invent unseen details. If evidence is missing, return "sufficient": false, "answer": "unknown", "frame": 0.'
+        "Never invent unseen details."
+    )
+
+
+def build_crop_zoom_prompt(
+    question: str,
+    spec: TargetSpec,
+    *,
+    initial_answer: str,
+    initial_reasoning: str,
+    is_final_answer: bool = False,
+) -> str:
+    """Two-view fine-grained verification using [full context frame, zoomed target crop]."""
+    strict_clause = (
+        "Exploration has ended: refine the answer based on the close-up pixels, or return \"unknown\" if the close-up "
+        "shows the initial target was a false positive with no relevant evidence."
+        if is_final_answer
+        else "We can still keep exploring if needed: if the close-up reveals the object is NOT actually the queried target "
+        "or is still too blurry/ambiguous, set \"target_present\": false, \"sufficient\": false, \"answer\": \"unknown\"."
+    )
+    return (
+        "Photo 1 is the full first-person scene view. Photo 2 is a high-resolution zoomed close-up of the candidate target region.\n"
+        f"Question: {question}\n"
+        f"Target specification: {spec.summary_prompt()}\n"
+        f"Initial candidate answer: {initial_answer!r} (initial reasoning: {initial_reasoning})\n"
+        "Inspect Photo 2 carefully for fine visual details (exact color, text, object identity, count, exact attachment/location) "
+        "while using Photo 1 for room and spatial context.\n"
+        f"{strict_clause}\n"
+        "Return ONLY ONE JSON object:\n"
+        '- "reasoning": concise 1-2 sentence close-up verification\n'
+        '- "target_present": boolean (true ONLY if Photo 2 confirms the real queried target/region)\n'
+        '- "conditions_verified": boolean\n'
+        '- "sufficient": boolean\n'
+        '- "confidence": float in [0.0, 1.0]\n'
+        '- "answer": refined concise direct English answer, or "unknown"\n'
+        '- "keep_citation": boolean (true if Photo 1/2 visually proves the answer)'
+    )
+
+
+def build_visual_frontier_prompt(
+    question: str,
+    spec: TargetSpec,
+    candidates_info: list[str],
+    *,
+    actions_left: int,
+) -> str:
+    """Visual frontier selection for B3 Semantic Map: choose the best doorway/corridor photo to explore."""
+    cand_block = "\n".join(candidates_info)
+    return (
+        f"You are viewing {len(candidates_info)} numbered first-person photos taken along different unexplored directions "
+        "in a home (Photo 1..N correspond to Candidate Frontier 1..N).\n"
+        f"Question: {question}\n"
+        f"Target specification: {spec.summary_prompt()}\n"
+        f"Remaining action budget: {actions_left}.\n"
+        f"Candidate Unexplored Directions:\n{cand_block}\n"
+        "Look closely at doorways, hallways, rooms, and furniture cues in each photo. "
+        "Which numbered candidate direction is MOST likely to lead toward the target object or expected room?\n"
+        "Return ONLY ONE JSON object:\n"
+        f'- "chosen_candidate": integer 1..{len(candidates_info)}\n'
+        '- "confidence": float in [0.0, 1.0]\n'
+        '- "reason": concise 1-sentence explanation of the doorway/room visual cue'
     )
 
 

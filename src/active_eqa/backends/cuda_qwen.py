@@ -17,7 +17,7 @@ class CudaQwenVLBackend(VLMBackend):
         *,
         device: str = "cuda:0",
         attn_implementation: str = "sdpa",
-        max_pixels: int = 640 * 360,
+        max_pixels: int = 960 * 540,
         local_files_only: bool = True,
         max_retries: int = 1,
     ) -> None:

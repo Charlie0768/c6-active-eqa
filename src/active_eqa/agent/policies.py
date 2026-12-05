@@ -6,8 +6,10 @@ import time
 from dataclasses import dataclass
 from typing import Any
 
+from pathlib import Path
+
 from active_eqa.agent.cati import extract_target_spec
-from active_eqa.agent.evidence import EvidenceBuffer
+from active_eqa.agent.evidence import EvidenceBuffer, crop_target_region
 from active_eqa.agent.stopping import CalibratedStopper, StoppingConfig
 from active_eqa.backends.base import VLMBackend
 from active_eqa.env.base import EmbodiedEnv
@@ -22,11 +24,14 @@ from active_eqa.parsing import (
     coerce_bool,
     coerce_str_list,
     parse_grounded_answer,
+    parse_normalized_bbox,
 )
 from active_eqa.prompts import (
+    build_crop_zoom_prompt,
     build_navigation_prompt,
     build_panoramic_scan_prompt,
     build_verification_prompt,
+    build_visual_frontier_prompt,
 )
 from active_eqa.schemas import (
     CORE_ACTIONS,
@@ -52,6 +57,9 @@ class AgentConfig:
     stopping: StoppingConfig = None  # type: ignore[assignment]
     semantic_frontier_weight: float = 0.65
     enable_micro_focus: bool = True
+    enable_crop_zoom: bool = True
+    enable_visual_frontier: bool = True
+    rerank_guided_final: bool = True
     rank_b1_frames: bool = True  # Fair evidence retrieval for B1/Frontier (set False to replicate v1 uniform)
 
     def __post_init__(self) -> None:
@@ -68,20 +76,26 @@ def _run_ctv_verification(
     telemetry: TelemetryStats,
     memory_notes: list[dict[str, Any]] | None = None,
     allow_micro_focus: bool = False,
+    is_final_answer: bool = False,
+    enable_crop_zoom: bool = True,
+    allowed_actions: tuple[str, ...] = CORE_ACTIONS,
     tag: str = "verify",
 ) -> VerificationResult:
-    """Condition-Guided Target Verification (CTV) + Reason-Before-Answering."""
+    """Condition-Guided Target Verification (CTV) + 2D BBox Grounding + Optional Crop & Zoom."""
+    allow_pitch = any(a in allowed_actions for a in ("LookUp", "LookDown"))
     prompt = build_verification_prompt(
         question,
         spec,
         len(selected_frames),
         memory_notes=memory_notes,
         allow_micro_focus=allow_micro_focus,
+        is_final_answer=is_final_answer,
+        allow_pitch=allow_pitch,
     )
     parsed, resp = backend.generate_json(
         prompt,
         [f.image_path for f in selected_frames],
-        max_new_tokens=220,
+        max_new_tokens=260,
         temperature=0.0,
         tag=tag,
         telemetry=telemetry,
@@ -93,13 +107,93 @@ def _run_ctv_verification(
     if isinstance(parsed, dict):
         sufficient = coerce_bool(parsed.get("sufficient"), default=(answer.casefold() != "unknown" and valid))
         cond_ok = coerce_bool(parsed.get("conditions_verified"), default=sufficient)
+        target_present = coerce_bool(
+            parsed.get("target_present"),
+            default=(answer.casefold() != "unknown" and valid),
+        )
+        target_bbox = parse_normalized_bbox(parsed.get("target_bbox"))
         needs_focus = coerce_bool(parsed.get("needs_micro_focus"), default=False)
-        focus_dir = canonicalize_action(parsed.get("focus_direction"), CORE_ACTIONS)
+        focus_dir = canonicalize_action(parsed.get("focus_direction"), allowed_actions)
     else:
         sufficient = valid and answer.casefold() != "unknown"
         cond_ok = sufficient
+        target_present = sufficient
+        target_bbox = None
         needs_focus = False
         focus_dir = None
+
+    used_crop = False
+    crop_path_str: str | None = None
+
+    # Stage 2: High-resolution Crop & Zoom verification when a sub-frame target_bbox is grounded
+    if (
+        enable_crop_zoom
+        and valid
+        and cited_step is not None
+        and target_bbox is not None
+        and answer.casefold() not in ("unknown", "unsure", "")
+        and 1 <= frame_idx <= len(selected_frames)
+    ):
+        cited_frame = selected_frames[frame_idx - 1]
+        src_img = Path(cited_frame.image_path)
+        crop_out = src_img.parent / "crops" / f"crop_{tag}_step{cited_frame.step:02d}.png"
+        saved_crop = crop_target_region(src_img, target_bbox, crop_out)
+        if saved_crop is not None:
+            zoom_prompt = build_crop_zoom_prompt(
+                question,
+                spec,
+                initial_answer=answer,
+                initial_reasoning=reasoning,
+                is_final_answer=is_final_answer,
+            )
+            z_parsed, z_resp = backend.generate_json(
+                zoom_prompt,
+                [str(src_img), str(saved_crop)],
+                max_new_tokens=220,
+                temperature=0.0,
+                tag="crop_zoom",
+                telemetry=telemetry,
+            )
+            if isinstance(z_parsed, dict):
+                used_crop = True
+                crop_path_str = str(saved_crop)
+                z_ans_raw = z_parsed.get("answer")
+                z_ans = " ".join(str(z_ans_raw).strip().split()) if isinstance(z_ans_raw, str) and z_ans_raw.strip() else answer
+                z_target_present = coerce_bool(z_parsed.get("target_present"), default=target_present)
+                z_cond_ok = coerce_bool(z_parsed.get("conditions_verified"), default=cond_ok)
+                z_suff = coerce_bool(z_parsed.get("sufficient"), default=sufficient)
+                z_keep = coerce_bool(z_parsed.get("keep_citation"), default=True)
+                z_conf = clamp_float(z_parsed.get("confidence", confidence), 0.0, 1.0, default=confidence)
+                z_reason = str(z_parsed.get("reasoning", "")).strip()[:400]
+
+                if z_ans.casefold() in ("unknown", "unsure", "cannot determine", "not visible") or (
+                    not is_final_answer and not z_target_present
+                ):
+                    answer = "unknown"
+                    frame_idx = 0
+                    cited_step = None
+                    sufficient = False
+                    target_present = z_target_present
+                    cond_ok = z_cond_ok
+                    confidence = min(z_conf, 0.35)
+                else:
+                    answer = z_ans
+                    target_present = z_target_present
+                    cond_ok = z_cond_ok
+                    sufficient = z_suff and z_keep
+                    confidence = z_conf
+                    if not z_keep:
+                        frame_idx = 0
+                        cited_step = None
+                if z_reason:
+                    reasoning = f"[Zoom] {z_reason}"[:400]
+                resp_text = f"{resp.text}\n[CROP_ZOOM]\n{z_resp.text}"
+            else:
+                resp_text = resp.text
+        else:
+            resp_text = resp.text
+    else:
+        resp_text = resp.text
 
     return VerificationResult(
         sufficient=sufficient and answer.casefold() != "unknown" and cited_step is not None,
@@ -112,7 +206,11 @@ def _run_ctv_verification(
         needs_micro_focus=needs_focus,
         focus_direction=focus_dir,
         valid_json=valid,
-        raw_response=resp.text,
+        raw_response=resp_text,
+        target_present=target_present,
+        target_bbox=target_bbox,
+        used_crop_zoom=used_crop,
+        crop_image_path=crop_path_str,
     )
 
 
@@ -213,7 +311,19 @@ class ActiveEQAAgent:
             final_ver = early_verification
         else:
             if cond in (ConditionName.B1_RANDOM, ConditionName.B1_FRONTIER) and self.config.rank_b1_frames:
-                evidence.rescore_unscored_frames(question, spec, self.backend, telemetry=telemetry)
+                evidence.rescore_unscored_frames(
+                    question, spec, self.backend, telemetry=telemetry, only_unscored=True
+                )
+            elif (
+                cond in (ConditionName.B2_GUIDED, ConditionName.B3_SEMANTIC_MAP)
+                and self.config.rerank_guided_final
+                and len(evidence.distinct_frames()) > self.config.max_answer_frames
+            ):
+                # Fairly rerank all distinct frames with the dedicated comparative batch ranker
+                evidence.rescore_unscored_frames(
+                    question, spec, self.backend, telemetry=telemetry, only_unscored=False
+                )
+
             if cond == ConditionName.B0_START:
                 selected = evidence.all_frames()[:1]
             elif cond in (ConditionName.B1_RANDOM, ConditionName.B1_FRONTIER) and not self.config.rank_b1_frames:
@@ -238,6 +348,9 @@ class ActiveEQAAgent:
                 telemetry=telemetry,
                 memory_notes=memory_notes,
                 allow_micro_focus=False,
+                is_final_answer=True,
+                enable_crop_zoom=self.config.enable_crop_zoom,
+                allowed_actions=self.config.allowed_actions,
                 tag="b0_answer" if cond == ConditionName.B0_START else "answer",
             )
             decisions.append(
@@ -246,7 +359,10 @@ class ActiveEQAAgent:
                     phase="answer",
                     proposed_action=None,
                     executed_actions=[],
-                    reason=f"Final grounded answer (conf={final_ver.confidence:.2f}, cited={final_ver.cited_step})",
+                    reason=(
+                        f"Final grounded answer (conf={final_ver.confidence:.2f}, "
+                        f"cited={final_ver.cited_step}, zoom={final_ver.used_crop_zoom})"
+                    ),
                     confidence=final_ver.confidence,
                     raw_response=final_ver.raw_response,
                 )
@@ -286,6 +402,9 @@ class ActiveEQAAgent:
             total_s=total_s,
             model_id=self.backend.model_id,
             allow_early_stop=self.config.stopping.allow_early_stop,
+            used_crop_zoom=final_ver.used_crop_zoom,
+            target_bbox=list(final_ver.target_bbox) if final_ver.target_bbox else None,
+            seed=self.config.seed,
         )
 
     def _execute_action(
@@ -472,6 +591,8 @@ class ActiveEQAAgent:
 
         # Early CTV verification immediately after 360 scan if strong evidence is already visible!
         micro_focus_used = 0
+        post_scan_focus_act: str | None = None
+        post_scan_ver: VerificationResult | None = None
         if self.stopper.should_trigger_verification(max_scan_rel, len(observations) - 1):
             selected = evidence.select_top_k(self.config.max_answer_frames)
             mem_notes = smap.notes_for_steps([f.step for f in selected]) if (smap and use_semantic_map) else None
@@ -483,8 +604,12 @@ class ActiveEQAAgent:
                 telemetry=telemetry,
                 memory_notes=mem_notes,
                 allow_micro_focus=self.config.enable_micro_focus,
+                is_final_answer=False,
+                enable_crop_zoom=self.config.enable_crop_zoom,
+                allowed_actions=self.config.allowed_actions,
                 tag="verify",
             )
+            post_scan_ver = ver
             should_stop, stop_reason = self.stopper.should_stop(ver, actions_used=len(observations) - 1, budget=budget)
             decisions.append(
                 ActionDecision(
@@ -492,7 +617,7 @@ class ActiveEQAAgent:
                     phase="verify",
                     proposed_action=None,
                     executed_actions=[],
-                    reason=f"post_scan_verify: {stop_reason}",
+                    reason=f"post_scan_verify: {stop_reason} (zoom={ver.used_crop_zoom})",
                     confidence=ver.confidence,
                     raw_response=ver.raw_response,
                 )
@@ -500,10 +625,23 @@ class ActiveEQAAgent:
             if should_stop:
                 return True, stop_reason, ver
 
-        # Align camera toward best_view from the panoramic scan before stepping out
-        best_target_obs = scan_obs[best_view_idx - 1]
+            if self.config.enable_micro_focus:
+                post_scan_focus_act = self.stopper.should_micro_focus(
+                    ver,
+                    actions_left=budget - (len(observations) - 1),
+                    micro_focus_used=micro_focus_used,
+                    allowed_actions=self.config.allowed_actions,
+                )
+
+        # Align camera toward cited frame (if micro-focusing) or best_view from the panoramic scan
+        focus_target_obs = scan_obs[best_view_idx - 1]
+        if post_scan_focus_act is not None and post_scan_ver is not None and post_scan_ver.cited_step is not None:
+            matched_scan = next((o for o in scan_obs if o.step == post_scan_ver.cited_step), None)
+            if matched_scan is not None:
+                focus_target_obs = matched_scan
+
         cur_heading = yaw_deg_to_cardinal(observations[-1].pose.yaw_deg)
-        desired_heading = yaw_deg_to_cardinal(best_target_obs.pose.yaw_deg)
+        desired_heading = yaw_deg_to_cardinal(focus_target_obs.pose.yaw_deg)
         align_turns = turn_actions_between(cur_heading, desired_heading)
         executed_align: list[str] = []
         for turn_act in align_turns:
@@ -522,13 +660,33 @@ class ActiveEQAAgent:
                 )
             )
 
+        # Execute post-scan Micro-Focus step (fixing previous omission) so distant targets get an immediate close-up
+        if post_scan_focus_act is not None and len(observations) - 1 < budget:
+            micro_focus_used += 1
+            nxt = self._execute_action(env, post_scan_focus_act, observations, evidence, smap)
+            evidence.update_score(nxt.step, relevance_score=max(max_scan_rel, 0.78), condition_match=max_scan_rel)
+            decisions.append(
+                ActionDecision(
+                    step=nxt.step,
+                    phase="micro_focus",
+                    proposed_action=post_scan_focus_act,
+                    executed_actions=[post_scan_focus_act],
+                    reason=f"post_scan_micro_focus({micro_focus_used}/{self.config.stopping.max_micro_focus_steps})",
+                    relevance_score=max_scan_rel,
+                    confidence=post_scan_ver.confidence if post_scan_ver else 0.0,
+                )
+            )
+
         # Phase 2: Iterative Question-Guided / Semantic-Frontier Exploration with Calibrated Early Stop
         consecutive_turns = 0
         last_recovery_turn: str | None = None
+        visual_frontier_cooldown = 0
 
         while len(observations) - 1 < budget:
             cur = observations[-1]
             actions_left = budget - (len(observations) - 1)
+            if visual_frontier_cooldown > 0:
+                visual_frontier_cooldown -= 1
 
             frontiers = []
             map_ctx = None
@@ -619,6 +777,9 @@ class ActiveEQAAgent:
                     telemetry=telemetry,
                     memory_notes=mem_notes,
                     allow_micro_focus=self.config.enable_micro_focus,
+                    is_final_answer=False,
+                    enable_crop_zoom=self.config.enable_crop_zoom,
+                    allowed_actions=self.config.allowed_actions,
                     tag="verify",
                 )
                 should_stop, stop_reason = self.stopper.should_stop(
@@ -630,7 +791,7 @@ class ActiveEQAAgent:
                         phase="verify",
                         proposed_action=None,
                         executed_actions=[],
-                        reason=f"step_verify: {stop_reason}",
+                        reason=f"step_verify: {stop_reason} (zoom={ver.used_crop_zoom})",
                         relevance_score=rel,
                         confidence=ver.confidence,
                         raw_response=ver.raw_response,
@@ -642,7 +803,10 @@ class ActiveEQAAgent:
                 # Local 1-2 step Micro-Focus if evidence is partial/ambiguous
                 if self.config.enable_micro_focus:
                     focus_act = self.stopper.should_micro_focus(
-                        ver, actions_left=actions_left, micro_focus_used=micro_focus_used
+                        ver,
+                        actions_left=actions_left,
+                        micro_focus_used=micro_focus_used,
+                        allowed_actions=self.config.allowed_actions,
                     )
                     if focus_act is not None and len(observations) - 1 < budget:
                         micro_focus_used += 1
@@ -662,16 +826,75 @@ class ActiveEQAAgent:
                         )
                         continue
 
-            # Decide concrete action(s): Target Approach > Semantic Frontier Plan (B3) > Direct Guided Action (B2)
+            # Decide concrete action(s): Target Approach > Visual Frontier (B3) > Semantic Frontier (B3) > Direct Guided (B2)
             action_plan: list[str] = []
             target_frontier_xz: tuple[float, float] | None = None
             plan_reason = "guided_action"
 
             target_approaching = rel >= 0.70 and proposed_act == "MoveAhead" and not cur.collided
-            if use_semantic_map and frontiers and chosen_fid is not None and not target_approaching:
+
+            # B3 Visual Frontier Selection: let the VLM pick among real RGB doorway/corridor anchor photos
+            if (
+                use_semantic_map
+                and self.config.enable_visual_frontier
+                and frontiers
+                and not target_approaching
+                and rel < 0.65
+                and actions_left >= 3
+                and (cur.collided or consecutive_turns >= 2 or visual_frontier_cooldown == 0)
+            ):
+                visual_cands = []
+                seen_imgs: set[str] = set()
+                for f in frontiers:
+                    if f.anchor_image_path and Path(f.anchor_image_path).is_file() and f.anchor_image_path not in seen_imgs:
+                        seen_imgs.add(f.anchor_image_path)
+                        visual_cands.append(f)
+                if len(visual_cands) >= 2:
+                    cands_info = [
+                        f"  - Candidate {idx}: near {f.nearest_room}, {f.distance_steps} steps away "
+                        f"(map_score={f.utility_score:.2f}"
+                        + (f", cue={f.supporting_notes[0]}" if f.supporting_notes else "")
+                        + ")"
+                        for idx, f in enumerate(visual_cands, 1)
+                    ]
+                    vf_prompt = build_visual_frontier_prompt(
+                        question, spec, cands_info, actions_left=actions_left
+                    )
+                    vf_parsed, vf_resp = self.backend.generate_json(
+                        vf_prompt,
+                        [f.anchor_image_path for f in visual_cands if f.anchor_image_path],
+                        max_new_tokens=140,
+                        temperature=0.0,
+                        tag="visual_frontier",
+                        telemetry=telemetry,
+                    )
+                    chosen_idx = vf_parsed.get("chosen_candidate") if isinstance(vf_parsed, dict) else None
+                    if type(chosen_idx) is int and 1 <= chosen_idx <= len(visual_cands):
+                        picked = visual_cands[chosen_idx - 1]
+                        if picked.planned_actions:
+                            action_plan = picked.planned_actions[: min(4, actions_left)]
+                            target_frontier_xz = picked.world_xz
+                            plan_reason = (
+                                f"visual_frontier(cand={chosen_idx}/{len(visual_cands)}, "
+                                f"ID={picked.frontier_id}, near={picked.nearest_room})"
+                            )
+                            visual_frontier_cooldown = 2
+                            decisions.append(
+                                ActionDecision(
+                                    step=cur.step,
+                                    phase="frontier",
+                                    proposed_action=action_plan[0],
+                                    executed_actions=[],
+                                    reason=f"visual_frontier_choice: {plan_reason}",
+                                    target_frontier_xz=target_frontier_xz,
+                                    raw_response=vf_resp.text,
+                                )
+                            )
+
+            if not action_plan and use_semantic_map and frontiers and chosen_fid is not None and not target_approaching:
                 matched = next((f for f in frontiers if f.frontier_id == chosen_fid), None)
                 if matched is not None and matched.planned_actions:
-                    action_plan = matched.planned_actions[: min(3, actions_left)]
+                    action_plan = matched.planned_actions[: min(4, actions_left)]
                     target_frontier_xz = matched.world_xz
                     plan_reason = f"semantic_frontier(ID={matched.frontier_id}, score={matched.utility_score:.2f})"
 

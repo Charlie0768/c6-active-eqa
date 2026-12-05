@@ -5,7 +5,7 @@ import hashlib
 import json
 import os
 from contextlib import contextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any, Callable, Iterator
 
@@ -143,26 +143,43 @@ def run_resumable_batch(
     agent_config: AgentConfig,
     run_dir: Path,
     env_factory: Callable[[EpisodeJob, ConditionName, Path], EmbodiedEnv],
+    random_seeds: list[int] | None = None,
     verbose: bool = True,
 ) -> list[dict[str, Any]]:
-    """Run all (job, condition) pairs with atomic per-case checkpointing and config parity guard."""
+    """Run all (job, condition) pairs with atomic per-case checkpointing, multi-seed B1, and config parity guard."""
     run_dir = run_dir.resolve()
-    agent = ActiveEQAAgent(backend, agent_config)
+    seeds_for_random = list(dict.fromkeys(random_seeds or [agent_config.seed]))
+    multi_seed_random = len(seeds_for_random) > 1
 
     config_payload = {
-        "schema_version": "active-eqa-v2",
+        "schema_version": "active-eqa-v2.1",
         "model_id": backend.model_id,
         "conditions": [c.value for c in conditions],
         "budget": agent_config.budget,
         "max_answer_frames": agent_config.max_answer_frames,
         "seed": agent_config.seed,
+        "random_seeds": seeds_for_random,
         "allow_early_stop": agent_config.stopping.allow_early_stop,
         "base_confidence_threshold": agent_config.stopping.base_confidence_threshold,
         "enable_micro_focus": agent_config.enable_micro_focus,
+        "enable_crop_zoom": agent_config.enable_crop_zoom,
+        "enable_visual_frontier": agent_config.enable_visual_frontier,
+        "rerank_guided_final": agent_config.rerank_guided_final,
+        "allowed_actions": list(agent_config.allowed_actions),
         "question_ids": [j.question_id for j in jobs],
     }
     config_digest = hashlib.sha256(json.dumps(config_payload, sort_keys=True).encode("utf-8")).hexdigest()
     config_payload["config_sha256"] = config_digest
+
+    # Build execution schedule: expand B1_random across random_seeds when multiple seeds are requested
+    schedule: list[tuple[EpisodeJob, ConditionName, int, str]] = []
+    for job in jobs:
+        for cond in conditions:
+            if cond == ConditionName.B1_RANDOM and multi_seed_random:
+                for s in seeds_for_random:
+                    schedule.append((job, cond, s, f"{cond.value}__seed{s}"))
+            else:
+                schedule.append((job, cond, agent_config.seed, cond.value))
 
     all_results: list[dict[str, Any]] = []
     with portable_dir_lock(run_dir):
@@ -177,41 +194,40 @@ def run_resumable_batch(
         else:
             atomic_write_json(cfg_file, config_payload)
 
-        total = len(jobs) * len(conditions)
-        done_idx = 0
-        for job in jobs:
-            for cond in conditions:
-                done_idx += 1
-                case_dir = run_dir / job.question_id / cond.value
-                result_file = case_dir / "result.json"
-                if result_file.is_file():
-                    ep_dict = json.loads(result_file.read_text(encoding="utf-8"))
-                    all_results.append(ep_dict)
-                    if verbose:
-                        print(f"[SKIP {done_idx}/{total}] {job.question_id} | {cond.value}", flush=True)
-                    continue
-
-                if verbose:
-                    print(f"[RUN  {done_idx}/{total}] {job.question_id} | {cond.value}", flush=True)
-                with env_factory(job, cond, case_dir / "frames") as env:
-                    result: EpisodeResult = agent.run_episode(
-                        env=env,
-                        question_id=job.question_id,
-                        question=job.question,
-                        scene_id=job.scene_id,
-                        start_id=job.start_id,
-                        condition=cond,
-                    )
-                ep_dict = result.to_dict()
-                atomic_write_json(result_file, ep_dict)
+        total = len(schedule)
+        for done_idx, (job, cond, case_seed, case_slug) in enumerate(schedule, 1):
+            case_dir = run_dir / job.question_id / case_slug
+            result_file = case_dir / "result.json"
+            if result_file.is_file():
+                ep_dict = json.loads(result_file.read_text(encoding="utf-8"))
                 all_results.append(ep_dict)
                 if verbose:
-                    print(
-                        f"[DONE {done_idx}/{total}] {job.question_id} | {cond.value} | "
-                        f"acts={result.actions_used}/{result.budget} | ans={result.answer!r} | "
-                        f"conf={result.confidence:.2f} | {result.stop_reason}",
-                        flush=True,
-                    )
+                    print(f"[SKIP {done_idx}/{total}] {job.question_id} | {case_slug}", flush=True)
+                continue
+
+            if verbose:
+                print(f"[RUN  {done_idx}/{total}] {job.question_id} | {case_slug}", flush=True)
+            case_cfg = agent_config if case_seed == agent_config.seed else replace(agent_config, seed=case_seed)
+            agent = ActiveEQAAgent(backend, case_cfg)
+            with env_factory(job, cond, case_dir / "frames") as env:
+                result: EpisodeResult = agent.run_episode(
+                    env=env,
+                    question_id=job.question_id,
+                    question=job.question,
+                    scene_id=job.scene_id,
+                    start_id=job.start_id,
+                    condition=cond,
+                )
+            ep_dict = result.to_dict()
+            atomic_write_json(result_file, ep_dict)
+            all_results.append(ep_dict)
+            if verbose:
+                print(
+                    f"[DONE {done_idx}/{total}] {job.question_id} | {case_slug} | "
+                    f"acts={result.actions_used}/{result.budget} | ans={result.answer!r} | "
+                    f"conf={result.confidence:.2f} | zoom={result.used_crop_zoom} | {result.stop_reason}",
+                    flush=True,
+                )
 
         atomic_write_json(
             run_dir / "batch_results.json",

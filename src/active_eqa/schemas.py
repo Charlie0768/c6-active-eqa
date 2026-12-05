@@ -168,9 +168,13 @@ class VerificationResult:
     conditions_verified: bool
     reasoning: str = ""
     needs_micro_focus: bool = False
-    focus_direction: str | None = None  # MoveAhead | RotateLeft | RotateRight | None
+    focus_direction: str | None = None  # MoveAhead | RotateLeft | RotateRight | LookUp | LookDown | None
     valid_json: bool = True
     raw_response: str = ""
+    target_present: bool = True
+    target_bbox: tuple[float, float, float, float] | None = None
+    used_crop_zoom: bool = False
+    crop_image_path: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -285,6 +289,9 @@ class EpisodeResult:
     total_s: float
     model_id: str
     allow_early_stop: bool = True
+    used_crop_zoom: bool = False
+    target_bbox: list[float] | None = None
+    seed: int | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
