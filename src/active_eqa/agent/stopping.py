@@ -37,7 +37,7 @@ class StoppingConfig:
 
     base_confidence_threshold: float = 0.80
     verify_trigger_relevance: float = 0.72
-    min_actions_before_stop: int = 1
+    min_actions_before_stop: int = 6
     max_mid_verifications: int = 3
     require_conditions_verified: bool = True
     require_target_present: bool = True

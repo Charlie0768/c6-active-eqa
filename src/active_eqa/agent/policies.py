@@ -660,7 +660,7 @@ class ActiveEQAAgent:
                 )
             )
 
-        # Execute post-scan Micro-Focus step (fixing previous omission) so distant targets get an immediate close-up
+        # Execute post-scan approach / Micro-Focus so promising targets spotted during 360 scan get a close-up view
         if post_scan_focus_act is not None and len(observations) - 1 < budget:
             micro_focus_used += 1
             nxt = self._execute_action(env, post_scan_focus_act, observations, evidence, smap)
@@ -676,6 +676,26 @@ class ActiveEQAAgent:
                     confidence=post_scan_ver.confidence if post_scan_ver else 0.0,
                 )
             )
+        elif max_scan_rel >= 0.65 and len(observations) - 1 < budget:
+            # Move 2 steps closer toward the strongest panoramic view for multi-view confirmation before stopping
+            approach_executed: list[str] = []
+            for _ in range(min(2, budget - (len(observations) - 1))):
+                nxt = self._execute_action(env, "MoveAhead", observations, evidence, smap)
+                approach_executed.append("MoveAhead")
+                evidence.update_score(nxt.step, relevance_score=max(max_scan_rel, 0.75), condition_match=max_scan_rel)
+                if nxt.collided:
+                    break
+            if approach_executed:
+                decisions.append(
+                    ActionDecision(
+                        step=observations[-1].step,
+                        phase="micro_focus",
+                        proposed_action="MoveAhead",
+                        executed_actions=approach_executed,
+                        reason=f"post_scan_approach_confirm(best_view={best_view_idx}, rel={max_scan_rel:.2f})",
+                        relevance_score=max_scan_rel,
+                    )
+                )
 
         # Phase 2: Iterative Question-Guided / Semantic-Frontier Exploration with Calibrated Early Stop
         consecutive_turns = 0
