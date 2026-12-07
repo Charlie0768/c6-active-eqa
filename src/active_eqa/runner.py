@@ -4,6 +4,8 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import threading
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from contextlib import contextmanager
 from dataclasses import dataclass, replace
 from pathlib import Path
@@ -144,6 +146,7 @@ def run_resumable_batch(
     run_dir: Path,
     env_factory: Callable[[EpisodeJob, ConditionName, Path], EmbodiedEnv],
     random_seeds: list[int] | None = None,
+    workers: int = 1,
     verbose: bool = True,
 ) -> list[dict[str, Any]]:
     """Run all (job, condition) pairs with atomic per-case checkpointing, multi-seed B1, and config parity guard."""
@@ -195,18 +198,23 @@ def run_resumable_batch(
             atomic_write_json(cfg_file, config_payload)
 
         total = len(schedule)
-        for done_idx, (job, cond, case_seed, case_slug) in enumerate(schedule, 1):
+        results_by_idx: dict[int, dict[str, Any]] = {}
+        print_lock = threading.Lock()
+        max_workers = max(1, int(workers))
+
+        def _run_one(done_idx: int, job: EpisodeJob, cond: ConditionName, case_seed: int, case_slug: str) -> tuple[int, dict[str, Any]]:
             case_dir = run_dir / job.question_id / case_slug
             result_file = case_dir / "result.json"
             if result_file.is_file():
                 ep_dict = json.loads(result_file.read_text(encoding="utf-8"))
-                all_results.append(ep_dict)
                 if verbose:
-                    print(f"[SKIP {done_idx}/{total}] {job.question_id} | {case_slug}", flush=True)
-                continue
+                    with print_lock:
+                        print(f"[SKIP {done_idx}/{total}] {job.question_id} | {case_slug}", flush=True)
+                return done_idx, ep_dict
 
             if verbose:
-                print(f"[RUN  {done_idx}/{total}] {job.question_id} | {case_slug}", flush=True)
+                with print_lock:
+                    print(f"[RUN  {done_idx}/{total}] {job.question_id} | {case_slug}", flush=True)
             case_cfg = agent_config if case_seed == agent_config.seed else replace(agent_config, seed=case_seed)
             agent = ActiveEQAAgent(backend, case_cfg)
             with env_factory(job, cond, case_dir / "frames") as env:
@@ -220,14 +228,31 @@ def run_resumable_batch(
                 )
             ep_dict = result.to_dict()
             atomic_write_json(result_file, ep_dict)
-            all_results.append(ep_dict)
             if verbose:
-                print(
-                    f"[DONE {done_idx}/{total}] {job.question_id} | {case_slug} | "
-                    f"acts={result.actions_used}/{result.budget} | ans={result.answer!r} | "
-                    f"conf={result.confidence:.2f} | zoom={result.used_crop_zoom} | {result.stop_reason}",
-                    flush=True,
-                )
+                with print_lock:
+                    print(
+                        f"[DONE {done_idx}/{total}] {job.question_id} | {case_slug} | "
+                        f"acts={result.actions_used}/{result.budget} | ans={result.answer!r} | "
+                        f"conf={result.confidence:.2f} | zoom={result.used_crop_zoom} | {result.stop_reason}",
+                        flush=True,
+                    )
+            return done_idx, ep_dict
+
+        if max_workers == 1:
+            for done_idx, (job, cond, case_seed, case_slug) in enumerate(schedule, 1):
+                idx_out, ep_dict = _run_one(done_idx, job, cond, case_seed, case_slug)
+                results_by_idx[idx_out] = ep_dict
+        else:
+            with ThreadPoolExecutor(max_workers=max_workers) as pool:
+                futures = [
+                    pool.submit(_run_one, done_idx, job, cond, case_seed, case_slug)
+                    for done_idx, (job, cond, case_seed, case_slug) in enumerate(schedule, 1)
+                ]
+                for fut in as_completed(futures):
+                    idx_out, ep_dict = fut.result()
+                    results_by_idx[idx_out] = ep_dict
+
+        all_results = [results_by_idx[i] for i in range(1, total + 1)]
 
         atomic_write_json(
             run_dir / "batch_results.json",

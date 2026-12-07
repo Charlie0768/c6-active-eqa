@@ -18,8 +18,9 @@ class StoppingConfig:
     """Calibrated stopping hyperparameters (tuned strictly on development split)."""
 
     base_confidence_threshold: float = 0.80
-    verify_trigger_relevance: float = 0.65
+    verify_trigger_relevance: float = 0.72
     min_actions_before_stop: int = 1
+    max_mid_verifications: int = 3
     require_conditions_verified: bool = True
     require_target_present: bool = True
     late_budget_relaxation: float = 0.12  # Smoothly relaxes threshold in final 25% of budget

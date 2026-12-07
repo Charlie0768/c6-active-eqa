@@ -204,6 +204,7 @@ def cmd_run(args: argparse.Namespace) -> None:
             run_dir=Path(args.run),
             env_factory=env_factory,
             random_seeds=args.random_seeds or [args.seed],
+            workers=args.workers,
         )
     finally:
         backend.close()
@@ -345,6 +346,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_run.add_argument("--budget", type=int, default=20)
     p_run.add_argument("--max-frames", type=int, default=6)
     p_run.add_argument("--seed", type=int, default=17)
+    p_run.add_argument(
+        "--workers",
+        type=int,
+        default=1,
+        help="Concurrent episode workers for vLLM continuous batching (e.g. --workers 3)",
+    )
     p_run.add_argument(
         "--random-seeds",
         nargs="+",

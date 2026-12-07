@@ -126,37 +126,35 @@ def build_verification_prompt(
 
     if is_final_answer:
         abstention_policy = (
-            "Exploration has ENDED (no more actions remain). Give your best concise, direct English answer "
-            "strictly grounded in the visible evidence if ANY frame shows direct or partial relevant cues. "
-            'Return "answer": "unknown", "frame": 0 ONLY if none of the photos contain any relevant evidence at all.'
+            "Exploration has ENDED. This is your FINAL OpenEQA answer (note: 'unknown' receives 0 credit). "
+            "Be practical about everyday spatial wording (e.g., 'next to', 'near', 'by' can mean nearby in the same room). "
+            "Look across ALL frames and give your SINGLE BEST concise, direct English answer (1-8 words) grounded in the photos, "
+            "citing the strongest supporting frame. Return \"unknown\" ONLY if every frame shows completely unrelated rooms with zero relevant clue."
         )
     else:
         abstention_policy = (
-            "We still have exploration budget left. Be STRICT: do NOT guess from a vaguely similar object or room. "
-            "Set \"target_present\": true and \"sufficient\": true ONLY when the primary target object/region itself "
-            "is directly and clearly visible in the cited frame and satisfies the semantic conditions. "
-            "If the target is absent, distant, or ambiguous, set \"sufficient\": false and \"answer\": \"unknown\"."
+            "We still have exploration budget left. Be practical about everyday spatial wording ('next to', 'near'), "
+            "but do NOT guess from a completely unrelated object in the wrong room. "
+            "Set \"target_present\": true and \"sufficient\": true when the queried target/answer is clearly visible "
+            "in the cited frame. If the target is absent or still too blurry/far, set \"sufficient\": false and \"answer\": \"unknown\"."
         )
 
     return (
         f"{frame_desc} Use ONLY visual evidence in these photos.\n"
         f"Question: {question}\n"
         f"Target specification: {spec.summary_prompt()}{mem_block}\n"
-        "Think step-by-step before answering:\n"
-        "1. Locate the exact primary target object/region in the frames (do not confuse similar objects in another room).\n"
-        "2. Check EVERY semantic condition (room, location, color, spatial relation).\n"
-        "3. Provide the 2D bounding box [x1, y1, x2, y2] in 0..1000 normalized coordinates of the primary target "
-        "or relevant visual evidence region in the cited frame (or null if not visible).\n"
+        "Steps: (1) Find the queried target/region across the frames. (2) Check room/attribute conditions. "
+        "(3) Give target_bbox [x1,y1,x2,y2] in 0..1000 coords inside the cited frame (or null).\n"
         f"{abstention_policy}\n"
-        "Return ONLY ONE JSON object:\n"
-        '- "reasoning": concise 1-2 sentence visual verification\n'
-        '- "target_present": boolean (true ONLY if the primary target or queried scene region is directly visible)\n'
-        '- "target_bbox": [x1, y1, x2, y2] in 0..1000 coordinates inside the cited frame, or null\n'
+        "Return ONLY ONE compact JSON object (keep reasoning under 25 words):\n"
+        '- "reasoning": brief 1-sentence visual check\n'
+        '- "target_present": boolean\n'
+        '- "target_bbox": [x1, y1, x2, y2] in 0..1000 coords inside the cited frame, or null\n'
         '- "conditions_verified": boolean\n'
         '- "sufficient": boolean\n'
-        '- "confidence": float in [0.0, 1.0] (be calibrated: >0.85 only when completely unambiguous)\n'
-        '- "answer": concise direct English answer, or "unknown" if insufficient\n'
-        f'- "frame": single integer 1..{num_frames} that directly proves the answer, or 0 if answer is "unknown"\n'
+        '- "confidence": float 0.0-1.0\n'
+        '- "answer": concise direct English answer (1-8 words), or "unknown"\n'
+        f'- "frame": integer 1..{num_frames} proving the answer, or 0 if "unknown"\n'
         f"{focus_clause}"
         "Never invent unseen details."
     )

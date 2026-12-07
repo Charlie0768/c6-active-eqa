@@ -681,12 +681,16 @@ class ActiveEQAAgent:
         consecutive_turns = 0
         last_recovery_turn: str | None = None
         visual_frontier_cooldown = 0
+        mid_verify_count = 0
+        verify_cooldown = 0
 
         while len(observations) - 1 < budget:
             cur = observations[-1]
             actions_left = budget - (len(observations) - 1)
             if visual_frontier_cooldown > 0:
                 visual_frontier_cooldown -= 1
+            if verify_cooldown > 0:
+                verify_cooldown -= 1
 
             frontiers = []
             map_ctx = None
@@ -713,7 +717,7 @@ class ActiveEQAAgent:
             parsed, resp = self.backend.generate_json(
                 nav_prompt,
                 [cur.image_path],
-                max_new_tokens=220,
+                max_new_tokens=150,
                 temperature=0.0,
                 tag="navigate",
                 telemetry=telemetry,
@@ -765,8 +769,14 @@ class ActiveEQAAgent:
                     sha256=cur.sha256,
                 )
 
-            # Selective CTV verification when current view looks promising
-            if self.stopper.should_trigger_verification(rel, len(observations) - 1):
+            # Selective CTV verification when current view looks promising (bounded to avoid redundant calls)
+            if (
+                verify_cooldown == 0
+                and mid_verify_count < self.config.stopping.max_mid_verifications
+                and self.stopper.should_trigger_verification(rel, len(observations) - 1)
+            ):
+                mid_verify_count += 1
+                verify_cooldown = 2
                 selected = evidence.select_top_k(self.config.max_answer_frames)
                 mem_notes = smap.notes_for_steps([f.step for f in selected]) if (smap and use_semantic_map) else None
                 ver = _run_ctv_verification(
