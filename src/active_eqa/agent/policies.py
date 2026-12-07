@@ -901,12 +901,14 @@ class ActiveEQAAgent:
                                 )
                             )
 
-            if not action_plan and use_semantic_map and frontiers and chosen_fid is not None and not target_approaching:
-                matched = next((f for f in frontiers if f.frontier_id == chosen_fid), None)
-                if matched is not None and matched.planned_actions:
-                    action_plan = matched.planned_actions[: min(4, actions_left)]
-                    target_frontier_xz = matched.world_xz
-                    plan_reason = f"semantic_frontier(ID={matched.frontier_id}, score={matched.utility_score:.2f})"
+            if not action_plan and use_semantic_map and frontiers and not target_approaching:
+                # B3 frontier-first exploration: follow VLM-selected frontier or highest-utility semantic frontier
+                matched = next((f for f in frontiers if f.frontier_id == chosen_fid), None) if chosen_fid is not None else None
+                picked = matched if (matched is not None and matched.planned_actions) else frontiers[0]
+                if picked is not None and picked.planned_actions:
+                    action_plan = picked.planned_actions[: min(4, actions_left)]
+                    target_frontier_xz = picked.world_xz
+                    plan_reason = f"semantic_frontier(ID={picked.frontier_id}, score={picked.utility_score:.2f})"
 
             if not action_plan:
                 # Collision & oscillation safeguards

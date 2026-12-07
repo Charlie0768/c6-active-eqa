@@ -424,7 +424,7 @@ class SpatialSemanticMap:
         return "\n".join(lines)
 
     def notes_for_steps(self, selected_steps: list[int]) -> list[dict[str, Any]]:
-        """Return frame-numbered pose-grounded memory notes matching the final answer frames."""
+        """Return clean factual spatial tags (room, heading, detected objects) without negative free-text bias."""
         by_step = {n.step: n for n in self.nodes}
         notes = []
         for frame_num, step in enumerate(selected_steps, 1):
@@ -437,7 +437,6 @@ class SpatialSemanticMap:
                         "room": node.room,
                         "heading": CARDINAL_NAMES[node.heading],
                         "objects": node.objects,
-                        "observation": node.note,
                     }
                 )
         return notes

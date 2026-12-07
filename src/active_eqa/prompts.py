@@ -139,11 +139,13 @@ def build_verification_prompt(
             "in the cited frame. If the target is absent or still too blurry/far, set \"sufficient\": false and \"answer\": \"unknown\"."
         )
 
+    # Do NOT inject over-restrictive CATI target specs into final answering (prevents literal/hallucinated constraint poisoning)
+    spec_line = "" if is_final_answer else f"\nTarget specification: {spec.summary_prompt()}"
+
     return (
         f"{frame_desc} Use ONLY visual evidence in these photos.\n"
-        f"Question: {question}\n"
-        f"Target specification: {spec.summary_prompt()}{mem_block}\n"
-        "Steps: (1) Find the queried target/region across the frames. (2) Check room/attribute conditions. "
+        f"Question: {question}{spec_line}{mem_block}\n"
+        "Steps: (1) Find the queried target/region across the frames. (2) Check room/attribute context directly from the pixels. "
         "(3) Give target_bbox [x1,y1,x2,y2] in 0..1000 coords inside the cited frame (or null).\n"
         f"{abstention_policy}\n"
         "Return ONLY ONE compact JSON object (keep reasoning under 25 words):\n"
@@ -170,22 +172,22 @@ def build_crop_zoom_prompt(
 ) -> str:
     """Two-view fine-grained verification using [full context frame, zoomed target crop]."""
     strict_clause = (
-        "Exploration has ended: refine the answer based on the close-up pixels, or return \"unknown\" if the close-up "
-        "shows the initial target was a false positive with no relevant evidence."
+        "Exploration has ended: refine the answer based on the close-up pixels, or return \"unknown\" ONLY if the close-up "
+        "shows zero relevant evidence for the question."
         if is_final_answer
         else "We can still keep exploring if needed: if the close-up reveals the object is NOT actually the queried target "
         "or is still too blurry/ambiguous, set \"target_present\": false, \"sufficient\": false, \"answer\": \"unknown\"."
     )
+    spec_line = "" if is_final_answer else f"\nTarget specification: {spec.summary_prompt()}"
     return (
         "Photo 1 is the full first-person scene view. Photo 2 is a high-resolution zoomed close-up of the candidate target region.\n"
-        f"Question: {question}\n"
-        f"Target specification: {spec.summary_prompt()}\n"
+        f"Question: {question}{spec_line}\n"
         f"Initial candidate answer: {initial_answer!r} (initial reasoning: {initial_reasoning})\n"
         "Inspect Photo 2 carefully for fine visual details (exact color, text, object identity, count, exact attachment/location) "
         "while using Photo 1 for room and spatial context.\n"
         f"{strict_clause}\n"
         "Return ONLY ONE JSON object:\n"
-        '- "reasoning": concise 1-2 sentence close-up verification\n'
+        '- "reasoning": concise 1-sentence close-up verification\n'
         '- "target_present": boolean (true ONLY if Photo 2 confirms the real queried target/region)\n'
         '- "conditions_verified": boolean\n'
         '- "sufficient": boolean\n'
@@ -221,10 +223,9 @@ def build_visual_frontier_prompt(
 
 
 def build_batch_relevance_prompt(question: str, spec: TargetSpec, num_frames: int) -> str:
-    """Score a batch of up to 4 candidate frames for evidence relevance."""
+    """Score a batch of up to 4 candidate frames for evidence relevance directly against the question."""
     return (
         f"Question: {question}\n"
-        f"Target specification: {spec.summary_prompt()}\n"
         f"Rate each of these {num_frames} photos in order on a 0.0 to 1.0 scale for answering the question "
         "(0.0=unrelated, 0.3=same room/context, 0.7=target partially visible, 1.0=clear unambiguous evidence).\n"
         'Return ONLY JSON: {"scores":[0.0, ...]} with exactly '

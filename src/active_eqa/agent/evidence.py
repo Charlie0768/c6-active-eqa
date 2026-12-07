@@ -225,9 +225,9 @@ class EvidenceBuffer:
                         frame.relevance_score = new_score
                         frame.condition_match = new_score
                     else:
-                        # Blend dedicated comparative batch ranker (0.75) with online nav score (0.25)
-                        frame.relevance_score = round(0.75 * new_score + 0.25 * frame.relevance_score, 4)
-                        frame.condition_match = round(0.75 * new_score + 0.25 * frame.condition_match, 4)
+                        # Trust dedicated comparative batch ranker (0.90) so final frame selection matches B1 quality
+                        frame.relevance_score = round(0.90 * new_score + 0.10 * frame.relevance_score, 4)
+                        frame.condition_match = round(0.90 * new_score + 0.10 * frame.condition_match, 4)
 
     def select_top_k(
         self,

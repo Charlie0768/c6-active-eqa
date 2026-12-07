@@ -7,10 +7,28 @@ Inspired by Explore until Confident (RSS 2024) and TF-EQA selective verification
 """
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from typing import Any
 
 from active_eqa.schemas import DEFAULT_BUDGET, VerificationResult
+
+_ABSENCE_PATTERNS = (
+    re.compile(r"\bno\s+\w+(?:\s+\w+){0,3}\s+(?:visible|present|found|seen|shown|portrayed|detected)\b", re.I),
+    re.compile(r"\b(?:nothing|none|not visible|cannot see|can't see|unable to see|not shown|absent)\b", re.I),
+    re.compile(r"^no\s+(?:cartoon|cleaning|person|object|item|towel|bottle|dog|painting|washing)\b", re.I),
+)
+
+
+def is_absence_claim(answer: str) -> bool:
+    """Detect negative/absence claims ('no X visible', 'nothing', 'none') that must NOT trigger early stop."""
+    norm = " ".join((answer or "").strip().split())
+    if not norm:
+        return True
+    low = norm.casefold()
+    if low in ("unknown", "unsure", "none", "nothing", "n/a"):
+        return True
+    return any(pat.search(norm) for pat in _ABSENCE_PATTERNS)
 
 
 @dataclass
@@ -65,6 +83,8 @@ class CalibratedStopper:
             return False, "evidence_insufficient"
         if verification.answer.casefold() in ("unknown", "unsure", ""):
             return False, "abstained_answer"
+        if is_absence_claim(verification.answer):
+            return False, "absence_claim_blocked"
         if verification.cited_step is None:
             return False, "missing_grounded_citation"
         if self.config.require_target_present and not verification.target_present:
@@ -73,6 +93,9 @@ class CalibratedStopper:
             return False, "conditions_unverified"
 
         tau = self.config.effective_threshold(actions_used, budget)
+        # Be extra conservative right after the initial 360 scan (step <= 3) so distant/ambiguous views get a closer look
+        if actions_used <= 3:
+            tau = max(tau, 0.88)
         if verification.confidence >= tau:
             return True, f"calibrated_confidence_met({verification.confidence:.2f}>={tau:.2f})"
         return False, f"confidence_below_threshold({verification.confidence:.2f}<{tau:.2f})"
