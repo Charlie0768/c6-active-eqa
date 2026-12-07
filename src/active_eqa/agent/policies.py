@@ -10,7 +10,7 @@ from pathlib import Path
 
 from active_eqa.agent.cati import extract_target_spec
 from active_eqa.agent.evidence import EvidenceBuffer, crop_target_region
-from active_eqa.agent.stopping import CalibratedStopper, StoppingConfig
+from active_eqa.agent.stopping import CalibratedStopper, StoppingConfig, answers_agree
 from active_eqa.backends.base import VLMBackend
 from active_eqa.env.base import EmbodiedEnv
 from active_eqa.mapping.semantic_map import (
@@ -55,7 +55,7 @@ class AgentConfig:
     seed: int = 17
     allowed_actions: tuple[str, ...] = CORE_ACTIONS
     stopping: StoppingConfig = None  # type: ignore[assignment]
-    semantic_frontier_weight: float = 0.65
+    semantic_frontier_weight: float = 0.50
     enable_micro_focus: bool = True
     enable_crop_zoom: bool = True
     enable_visual_frontier: bool = True
@@ -703,6 +703,8 @@ class ActiveEQAAgent:
         visual_frontier_cooldown = 0
         mid_verify_count = 0
         verify_cooldown = 0
+        prior_confirmed_answer: str | None = None
+        prior_confirmed_step: int = -1
 
         while len(observations) - 1 < budget:
             cur = observations[-1]
@@ -815,6 +817,19 @@ class ActiveEQAAgent:
                 should_stop, stop_reason = self.stopper.should_stop(
                     ver, actions_used=len(observations) - 1, budget=budget
                 )
+                if should_stop and self.config.stopping.require_two_view_consensus:
+                    if (
+                        prior_confirmed_answer is not None
+                        and cur.step >= prior_confirmed_step + 2
+                        and answers_agree(prior_confirmed_answer, ver.answer)
+                    ):
+                        stop_reason = f"two_view_consensus_met({ver.confidence:.2f}, steps={prior_confirmed_step}+{cur.step})"
+                    elif actions_left >= 3:
+                        # First high-confidence view: keep exploring 2-3 more steps to confirm from a second viewpoint
+                        prior_confirmed_answer = ver.answer
+                        prior_confirmed_step = cur.step
+                        should_stop = False
+                        stop_reason = f"first_view_confirmed_seeking_second_view(ans={ver.answer!r})"
                 decisions.append(
                     ActionDecision(
                         step=cur.step,

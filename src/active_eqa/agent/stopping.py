@@ -31,6 +31,23 @@ def is_absence_claim(answer: str) -> bool:
     return any(pat.search(norm) for pat in _ABSENCE_PATTERNS)
 
 
+def answers_agree(ans_a: str, ans_b: str) -> bool:
+    """Check whether two concise verification answers agree semantically across two viewpoints."""
+    a = " ".join(re.findall(r"[a-z0-9]+", (ans_a or "").casefold()))
+    b = " ".join(re.findall(r"[a-z0-9]+", (ans_b or "").casefold()))
+    if not a or not b:
+        return False
+    if a == b or a in b or b in a:
+        return True
+    stop = {"a", "an", "the", "is", "are", "on", "in", "at", "of", "to", "it", "there", "my", "your"}
+    ta = {w for w in a.split() if w not in stop}
+    tb = {w for w in b.split() if w not in stop}
+    if not ta or not tb:
+        return a == b
+    overlap = len(ta & tb) / max(1, min(len(ta), len(tb)))
+    return overlap >= 0.5
+
+
 @dataclass
 class StoppingConfig:
     """Calibrated stopping hyperparameters (tuned strictly on development split)."""
@@ -39,6 +56,7 @@ class StoppingConfig:
     verify_trigger_relevance: float = 0.72
     min_actions_before_stop: int = 6
     max_mid_verifications: int = 3
+    require_two_view_consensus: bool = True
     require_conditions_verified: bool = True
     require_target_present: bool = True
     late_budget_relaxation: float = 0.12  # Smoothly relaxes threshold in final 25% of budget
