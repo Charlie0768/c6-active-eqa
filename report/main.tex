@@ -15,11 +15,11 @@
 \usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
 
 \setlength{\columnsep}{0.22in}
-\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
-\setlength{\dbltextfloatsep}{8pt plus 2pt minus 2pt}
-\setlength{\intextsep}{8pt plus 2pt minus 2pt}
-\setlist[itemize]{leftmargin=1.1em,itemsep=1.5pt,topsep=1.5pt,parsep=0pt}
-\setlist[enumerate]{leftmargin=1.3em,itemsep=1.5pt,topsep=1.5pt,parsep=0pt}
+\setlength{\textfloatsep}{7pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{7pt plus 2pt minus 2pt}
+\setlength{\intextsep}{7pt plus 2pt minus 2pt}
+\setlist[itemize]{leftmargin=1.1em,itemsep=1.2pt,topsep=1.2pt,parsep=0pt}
+\setlist[enumerate]{leftmargin=1.3em,itemsep=1.2pt,topsep=1.2pt,parsep=0pt}
 
 \title{\vspace{-1.2em}\Large\bfseries Active Embodied Question Answering Under Tight Action Budgets:\\
 Spatial-Semantic Frontier Exploration, Crop-and-Zoom Verification,\\
@@ -37,27 +37,27 @@ School of Data Science, The Chinese University of Hong Kong, Shenzhen\\
 
 % ==========================================================================
 \begin{abstract}
-\noindent Active Embodied Question Answering (Active EQA) requires an agent to explore an unseen 3D indoor environment to gather visual evidence before answering a natural-language question. Under realistic single-GPU, pure-RGB, and tight discrete action budgets (20 actions), prior small-model and uniform-sampling baselines suffer from missed evidence, repeated collisions, and uncalibrated stopping. We present \textbf{Active EQA v3.4}, a unified single-VLM framework combining: (i) an RGB-only 2D occupancy-semantic map with visual frontier selection, (ii) two-stage 2D bounding-box Crop-and-Zoom verification on high-resolution ($960\times 540$) observations, and (iii) two-view self-consistency early stopping. Following strict dev/test separation, all design choices are frozen on 2 development homes (12 questions) and evaluated once on a held-out, reachability-verified benchmark of \textbf{59 OpenEQA questions across 6 unseen HM3D-minival homes} (413 total episodes) using a single shared backbone (\texttt{Qwen3-VL-32B-Instruct-FP8}). Scoring is conducted by an independent cross-family judge (\texttt{DeepSeek-V3}), validated via a 30-sample stratified human audit ($96.67\%$ binary agreement, Cohen's $\kappa=0.933$, Pearson $r=0.949$). With early stopping disabled under a matched 20-action budget, our spatial-semantic agent (\texttt{B3\_no\_stop}) achieves the highest observed OpenEQA LLM-Match of \textbf{67.4\%}, significantly outperforming multi-seed random exploration ($53.8\pm 4.8\%$, $+13.56\%$, $p=0.0008$) and showing a positive though statistically non-significant margin over geometric frontier exploration ($61.0\%$, $+6.36\%$, $p=0.1194$). Enabling two-view early stopping (\texttt{B3}) reduces mean actions by \textbf{35.5\%} ($20.0\to 12.9$) and VLM calls by \textbf{31.2\%}, achieving the highest per-episode efficiency score ($S=43.5\%$, $p<0.0001$ vs.\ both random and frontier baselines) with $64.4\%$ LLM-Match and the lowest collision rate ($1.07$). Our failure taxonomy further shows that finding visual evidence does not guarantee correct visual reasoning, highlighting overconfident early stopping and fine-grained visual misreading as primary open bottlenecks.
+\noindent Active Embodied Question Answering (Active EQA) requires an agent to explore an unseen 3D home under a strict interaction budget and decide when collected RGB evidence suffices to answer. We present \textbf{Active EQA v3.4}, a single-GPU, RGB-only framework powered by a single shared vision-language model (\texttt{Qwen3-VL-32B-Instruct-FP8}) that combines: (i) 2D spatial-semantic mapping and visual frontier planning, (ii) high-resolution ($960{\times}540$) 2D bounding-box Crop-and-Zoom verification, and (iii) two-view self-consistency early stopping. All hyperparameters are frozen on 2 development homes (12 questions) and evaluated once on a reachability-verified benchmark of \textbf{59 OpenEQA questions across 6 unseen HM3D-minival homes} (413 total episodes, 20-action budget). Scoring uses an independent cross-family judge (\texttt{DeepSeek-V3}), validated by a 30-sample stratified human audit ($96.67\%$ binary agreement, Cohen's $\kappa=0.933$, $r=0.949$). Under a matched 20-action budget without early stopping (\texttt{B3\_no\_stop}), our agent reaches \textbf{67.4\%} OpenEQA LLM-Match, significantly outperforming multi-seed random exploration ($53.8\pm 4.8\%$, $p=0.0008$) and showing a positive, non-significant margin over geometric frontier exploration ($61.0\%$, $p=0.1194$). Enabling two-view early stopping (\texttt{B3}) cuts mean actions by \textbf{35.5\%} ($20.0\to 12.9$) and VLM calls by \textbf{31.2\%}, achieving the highest Efficiency Score ($S=43.5\%$, $p<0.0001$ vs.\ random and frontier baselines) with $64.4\%$ LLM-Match and lowest collisions ($1.07$). Diagnostic failure analysis further reveals that overconfident early stopping and fine-grained visual misreading remain the primary open bottlenecks.
 \end{abstract}
 
 % ==========================================================================
 \section{Introduction}
-Embodied Question Answering (EQA)~\cite{majumdar2024openeqa} evaluates whether an autonomous agent can perceive, navigate, and reason over 3D physical environments to answer open-vocabulary questions. Unlike passive episodic-memory EQA—where the agent receives a pre-recorded walkthrough video—\textbf{Active EQA} requires the agent to decide \emph{where to look and move} under a strict interaction budget, while simultaneously determining \emph{when collected visual evidence is sufficient to stop and answer}.
+Embodied Question Answering (EQA)~\cite{majumdar2024openeqa} evaluates whether an agent can perceive, navigate, and reason in 3D environments to answer open-vocabulary questions. Unlike passive episodic-memory EQA, \textbf{Active EQA} requires deciding \emph{where to move} under a tight action budget and \emph{when visual evidence is sufficient to stop}.
 
-Running Active EQA under practical academic constraints—\emph{a single GPU, pure RGB observations plus odometry (no ground-truth depth, segmentation masks, or oracle scene graphs), and a tight budget of 20 discrete environment actions}—exposes severe failure modes. Our preliminary v1 diagnostic study on the same frozen 59-question HM3D benchmark (using \texttt{Qwen3-VL-2B-Instruct} 4-bit and uniform 4-frame subsampling) achieved only $6.8\%$--$16.9\%$ accuracy, with random walking outperforming question-guided navigation. Forensic analysis identified four structural bottlenecks: (1) backbone visual-reading capacity limits; (2) uniform temporal subsampling destroying key evidence frames; (3) stateless greedy navigation causing wall collisions and repeated revisits; and (4) lack of calibrated stopping, forcing agents to expend all 20 actions even when targets are visible locally.
+Operating under realistic academic constraints—\emph{a single GPU, pure RGB plus odometry (no depth sensors, segmentation masks, or oracle scene graphs), and a 20-action discrete budget}—exposes compounding failure modes. Our preliminary v1 diagnostic run on the same frozen 59-question HM3D benchmark (using \texttt{Qwen3-VL-2B-Instruct} 4-bit and uniform 4-frame subsampling) achieved only $6.8\%$--$16.9\%$ accuracy, with random walking outperforming question-guided navigation. Forensic analysis isolated four structural bottlenecks: (1) small-VLM visual-reading capacity limits; (2) uniform subsampling dropping key evidence frames; (3) stateless greedy moves causing collisions and loops; and (4) lack of calibrated stopping, wasting actions even when targets are visible locally.
 
-To address these bottlenecks systematically without introducing auxiliary depth sensors or heavyweight multi-model detection stacks, we design and rigorously evaluate \textbf{Active EQA v3.4}. Our project makes three main contributions:
+To address these bottlenecks cleanly without auxiliary depth sensors or external object detectors, we develop and evaluate \textbf{Active EQA v3.4}. Our project makes three main contributions:
 \begin{enumerate}
-    \item \textbf{Unified RGB-Only Active Exploration Architecture}: We integrate a 3-step $360^\circ$ panoramic scan, an odometry-driven 2D occupancy-semantic frontier map with visual doorway selection, high-resolution 2D bounding-box Crop-and-Zoom verification, and two-view self-consistency early stopping—all powered by a single vision-language model (\texttt{Qwen3-VL-32B-Instruct-FP8}).
-    \item \textbf{Controlled 5-Condition + Ablation Benchmark with Independent Auditing}: We evaluate 413 embodied episodes across 6 unseen HM3D-minival homes (59 frozen questions, multi-seed random baseline, matched 20-action budget), judged by an independent cross-family model (\texttt{DeepSeek-V3}) and validated by a 30-sample stratified human audit ($\kappa=0.933$).
-    \item \textbf{Calibrated Statistical \& Failure Analysis}: Using 10,000-resample paired bootstrap tests and a complete 6-way outcome taxonomy, we separate statistically significant efficiency and exploration gains from small-sample trends, and isolate the remaining accuracy--efficiency Pareto trade-off between overconfident early stopping and visual misreading.
+    \item \textbf{Unified RGB-Only Active EQA Architecture}: Integrating (a) \emph{spatial-semantic mapping and visual frontier planning}, (b) \emph{Crop-and-Zoom visual evidence verification}, and (c) \emph{evidence-aware two-view self-consistency stopping} within a single open-weights VLM (\texttt{Qwen3-VL-32B-Instruct-FP8}).
+    \item \textbf{Controlled 5-Condition + Ablation Benchmark with Independent Auditing}: Evaluating 413 episodes across 6 unseen HM3D-minival homes (59 frozen questions, multi-seed random baseline, matched 20-action budget) using an independent cross-family judge (\texttt{DeepSeek-V3}) validated via a 30-sample stratified human audit ($\kappa=0.933$).
+    \item \textbf{Calibrated Statistical, Efficiency \& Diagnostic Analysis}: Separating statistically significant gains from small-sample trends via 10,000-resample paired bootstrap tests, contrasting environment interaction efficiency against VLM inference cost, and quantifying remaining failure modes in a complete 6-way taxonomy.
 \end{enumerate}
 
 % ==========================================================================
 \section{Related Work}
-\paragraph{Embodied Question Answering.} OpenEQA~\cite{majumdar2024openeqa} established an open-vocabulary benchmark over HM3D~\cite{ramakrishnan2021hm3d} and ScanNet scenes alongside the LLM-Match evaluation protocol (1--5 semantic rubric). Subsequent active exploration systems such as Explore-EQA~\cite{ren2024exploreeqa} demonstrated the value of semantic frontier scoring and confidence-calibrated stopping, while multi-module pipelines often rely on RGB-D depth maps, Grounding DINO, SAM, or 72B-scale orchestrators. Our work investigates how far a \emph{single open-weights VLM} operating strictly on \emph{RGB + odometry} can go within a 20-action discrete budget.
-\paragraph{Spatial Frontier Exploration.} Classical frontier exploration~\cite{yamauchi1997frontier} systematically visits boundaries between explored free space and unknown territory using occupancy grids. In embodied QA, geometric frontier exploration (\texttt{B1\_frontier}) forms a strong coverage baseline because it avoids loops without requiring semantic supervision. Our \texttt{B3\_semantic\_map} extends pure geometric frontiers by propagating VLM relevance signals onto an RGB-only occupancy grid and selecting candidate frontiers visually.
-\paragraph{LLM-as-a-Judge Validation.} Automated open-ended QA evaluation with LLMs~\cite{zheng2023judging} risks self-preference bias when the evaluated model judges its own outputs. Following best practices, we decouple the evaluated VLM (\texttt{Qwen3-VL}) from an independent judge family (\texttt{DeepSeek-V3}~\cite{deepseek2024v3}) and quantify inter-judge and human-judge reliability directly.
+\paragraph{Embodied Question Answering.} OpenEQA~\cite{majumdar2024openeqa} introduced an open-vocabulary benchmark over HM3D~\cite{ramakrishnan2021hm3d} and ScanNet alongside the 1--5 LLM-Match rubric. Active systems such as Explore-EQA~\cite{ren2024exploreeqa} demonstrated semantic frontier scoring and confidence-calibrated stopping, while heavier pipelines often rely on RGB-D depth, Grounding DINO, SAM, or 72B orchestrators. We examine how far a \emph{single VLM} restricted to \emph{RGB + odometry} can go within 20 discrete actions.
+\paragraph{Spatial Frontier Exploration.} Classical frontier exploration~\cite{yamauchi1997frontier} targets boundaries between explored free space and unknown cells via occupancy grids, making geometric frontier exploration (\texttt{B1\_frontier}) a strong loop-free coverage baseline. Our \texttt{B3\_semantic\_map} extends geometric frontiers by anchoring VLM relevance signals on an RGB-only occupancy grid and ranking candidate frontiers visually.
+\paragraph{LLM-as-a-Judge Validation.} LLM-based evaluation~\cite{zheng2023judging} risks self-preference bias when the tested model judges itself. We decouple our evaluated agent (\texttt{Qwen3-VL}) from an independent judge family (\texttt{DeepSeek-V3}~\cite{deepseek2024v3}) and verify agreement against both the local judge and human ratings.
 
 % ==========================================================================
 \section{Methodology}
@@ -66,98 +66,104 @@ To address these bottlenecks systematically without introducing auxiliary depth 
 \centering
 \resizebox{\textwidth}{!}{%
 \begin{tikzpicture}[
-    node distance=0.55cm and 0.65cm,
-    box/.style={rectangle, rounded corners=4pt, draw=black!70, line width=0.8pt, align=center, font=\small, minimum height=1.05cm, inner sep=5pt},
+    node distance=0.42cm and 0.48cm,
+    box/.style={rectangle, rounded corners=4pt, draw=black!75, line width=0.9pt, align=center, font=\normalsize, minimum height=1.35cm, inner sep=5pt},
     env/.style={box, fill=gray!12},
     map/.style={box, fill=teal!12, draw=teal!60!black},
     vlm/.style={box, fill=blue!10, draw=blue!60!black},
     stop/.style={box, fill=amber!15, draw=orange!70!black},
     ans/.style={box, fill=green!12, draw=green!50!black},
-    arr/.style={-{Latex[length=2.4mm]}, line width=0.9pt, draw=black!75}
+    arr/.style={-{Latex[length=2.8mm]}, line width=1.0pt, draw=black!80}
 ]
 \definecolor{amber}{RGB}{255,191,0}
 
-\node[env, text width=2.4cm] (sim) {\textbf{Habitat-Sim}\\Pure RGB $960{\times}540$\\+ Odometry $(x,z,\theta)$\\+ Collision Flag};
-\node[vlm, right=of sim, text width=2.6cm] (scan) {\textbf{Phase 1: $360^\circ$ Scan}\\3 cardinal turns (3 acts)\\Batched VLM scoring\\+ Approach Confirm};
-\node[map, right=of scan, text width=3.1cm] (smap) {\textbf{Phase 2: 2D Spatial-}\\ \textbf{Semantic Map (\texttt{B3})}\\0.25\,m occupancy grid\\Visual frontier chooser\\+ $A^*$ discrete planner};
-\node[vlm, right=of smap, text width=2.9cm] (crop) {\textbf{Phase 3: Crop \& Zoom}\\2D BBox target gating\\High-res crop ($960{\times}540$)\\Fine-grained verification};
-\node[stop, right=of crop, text width=2.9cm] (stopper) {\textbf{Two-View Consensus}\\$t \ge 6$, non-absence guard\\2 views ($\Delta t \ge 2$) agree\\with conf.\ $\ge 0.80$};
-\node[ans, right=of stopper, text width=2.5cm] (final) {\textbf{Grounded Answer}\\Top-$k$ ($k{=}6$) batch\\comparative rerank\\+ Cited Evidence Step};
+\node[env, text width=2.7cm] (sim) {\textbf{Habitat-Sim}\\RGB $960{\times}540$\\Odometry $(x,z,\theta)$\\Collision Flag};
+\node[vlm, right=of sim, text width=2.9cm] (scan) {\textbf{1. $360^\circ$ Scan}\\3 turns (3 acts)\\Batched VLM score\\+ Approach Confirm};
+\node[map, right=of scan, text width=3.5cm] (smap) {\textbf{2. Spatial-Semantic}\\ \textbf{Map \& Planner (\texttt{B3})}\\0.25\,m occupancy grid\\Visual frontier chooser\\+ $A^*$ discrete path};
+\node[vlm, right=of smap, text width=3.1cm] (crop) {\textbf{3. Crop \& Zoom}\\2D BBox gating\\$960{\times}540$ zoom-in\\Fine verification};
+\node[stop, right=of crop, text width=3.2cm] (stopper) {\textbf{4. Two-View Stop}\\$t \ge 6$, non-absence\\2 views ($\Delta t \ge 2$)\\agree, conf.\ $\ge 0.80$};
+\node[ans, right=of stopper, text width=2.8cm] (final) {\textbf{5. Final Answer}\\Top-$k$ ($k{=}6$) batch\\comparative rerank\\+ Cited Step};
 
 \draw[arr] (sim) -- (scan);
 \draw[arr] (scan) -- (smap);
 \draw[arr] (smap) -- (crop);
 \draw[arr] (crop) -- (stopper);
-\draw[arr] (stopper) -- node[above, font=\scriptsize\bfseries, text=green!45!black]{Stop} (final);
-\draw[arr] (stopper.south) -- ++(0,-0.55) -| node[pos=0.25, below, font=\scriptsize, text=black!75]{Continue exploring while budget $t < 20$ (loop updates map \& evidence buffer)} (smap.south);
+\draw[arr] (stopper) -- node[above, font=\small\bfseries, text=green!45!black]{Stop} (final);
+\draw[arr] (stopper.south) -- ++(0,-0.58) -| node[pos=0.25, below, font=\small, text=black!80]{Continue exploring while $t < 20$ (update 2D map, obstacles \& evidence buffer)} (smap.south);
 
 \end{tikzpicture}%
 }
 \vspace{-0.4em}
-\caption{Overview of the \textbf{Active EQA v3.4} (\texttt{B3\_semantic\_map}) closed-loop pipeline. All perception, visual frontier selection, Crop-and-Zoom verification, and final answering share a single \texttt{Qwen3-VL-32B-Instruct-FP8} model under a strict 20-action RGB-only budget.}
+\caption{Closed-loop pipeline of \textbf{Active EQA v3.4} (\texttt{B3\_semantic\_map}). All visual scoring, frontier selection, Crop-and-Zoom verification, and grounded answering share a single \texttt{Qwen3-VL-32B-Instruct-FP8} model under a 20-action RGB-only budget.}
 \label{fig:arch}
 \end{figure*}
 
 \subsection{Problem Formulation \& Controlled Conditions}
-At each episode, an agent spawns at a frozen pose $p_0=(x_0,z_0,\theta_0)$ in an unseen HM3D scene~\cite{savva2019habitat} and receives a question $Q$. At step $t \in \{0,\dots,B\}$ with budget $B=20$, the environment provides an egocentric RGB image $I_t \in \mathbb{R}^{540\times 960\times 3}$, odometry pose $p_t$, and a binary collision indicator. Allowed actions are \texttt{MoveAhead} ($0.25$\,m), \texttt{RotateLeft} ($90^\circ$), and \texttt{RotateRight} ($90^\circ$). Ground-truth depth, scene semantics, oracle trajectories, and reference answers are strictly isolated from the agent.
+An agent spawns at a frozen pose $p_0=(x_0,z_0,\theta_0)$ in an unseen HM3D scene~\cite{savva2019habitat} with question $Q$. At each step $t \in \{0,\dots,B\}$ ($B=20$), the simulator returns an egocentric RGB frame $I_t \in \mathbb{R}^{540\times 960\times 3}$, odometry $p_t$, and a collision flag. Permitted actions are \texttt{MoveAhead} ($0.25$\,m), \texttt{RotateLeft} ($90^\circ$), and \texttt{RotateRight} ($90^\circ$). Depth, oracle trajectories, and references remain strictly isolated.
 
-To isolate the effects of exploration policy, spatial mapping, and early stopping, we compare six configurations using the \textbf{exact same VLM backbone and final answering pipeline}:
+We evaluate six configurations sharing the \textbf{exact same VLM backbone and final answering pipeline}:
 \begin{itemize}
-    \item \textbf{\texttt{B0\_start}}: Zero actions; answers from $I_0$ alone.
-    \item \textbf{\texttt{B1\_random}} (2 seeds: 17, 42): Uniform random collision-aware exploration for all 20 actions, followed by shared comparative evidence ranking and answering.
-    \item \textbf{\texttt{B1\_frontier}}: Pure geometric 2D occupancy-grid frontier exploration for all 20 actions + shared final answering.
-    \item \textbf{\texttt{B2\_guided}}: Stateless egocentric VLM step-by-step navigation (no 2D occupancy/semantic map) + two-view self-consistency early stopping and Crop-and-Zoom verification.
-    \item \textbf{\texttt{B3\_semantic\_map}}: Our full agent combining \textbf{2D occupancy-semantic mapping + visual frontier navigation} with the exact same stopping rule, Crop-and-Zoom verifier, and answerer as \texttt{B2\_guided}. (We explicitly note that \texttt{B3} differs from \texttt{B2} in both spatial-semantic mapping and frontier-guided planning, not merely text notes.)
+    \item \textbf{\texttt{B0\_start}}: Zero actions; answers from initial view $I_0$.
+    \item \textbf{\texttt{B1\_random}} (seeds 17, 42): Uniform random collision-aware exploration for 20 actions + shared comparative reranking.
+    \item \textbf{\texttt{B1\_frontier}}: Pure geometric 2D occupancy-grid frontier exploration for 20 actions + shared final answering.
+    \item \textbf{\texttt{B2\_guided}}: Stateless egocentric VLM step-by-step navigation (no 2D map) + two-view early stopping and Crop-and-Zoom.
+    \item \textbf{\texttt{B3\_semantic\_map}}: \textbf{Spatial-Semantic Mapping and Frontier Planning}—combining a 2D occupancy-semantic map, visual frontier selection, and $A^*$ planning with the exact same stopping rule and Crop-and-Zoom verifier as \texttt{B2\_guided}. (Because \texttt{B3} upgrades both mapping and frontier planning over \texttt{B2}, we attribute \texttt{B2}$\to$\texttt{B3} gains jointly to this spatial-semantic planning enhancement rather than memory alone.)
     \item \textbf{\texttt{B3\_no\_stop}} (\emph{Ablation}): Identical to \texttt{B3\_semantic\_map} with early stopping disabled (full 20-action budget).
 \end{itemize}
 
-\subsection{RGB-Only 2D Spatial-Semantic Map \& Visual Frontiers}
-Because no depth sensor is permitted, \texttt{B3\_semantic\_map} (and geometrically \texttt{B1\_frontier}) maintains a discrete $0.25$\,m 2D grid marking cells as \texttt{VISITED}, \texttt{OBSTACLE} (inferred from forward-move collisions), or \texttt{UNKNOWN}. After an initial 3-action $360^\circ$ panoramic scan scored jointly by the VLM, the agent performs a brief post-scan approach confirmation (up to 2 forward steps) if a scan view shows high relevance ($\ge 0.65$). Otherwise, the map extracts topological frontiers adjacent to \texttt{VISITED} cells and anchors each frontier to its clearest previously captured viewpoint. Rather than navigating via blind text coordinates, \texttt{B3} presents candidate frontier anchor images to the VLM (\emph{Visual Frontier Selection}), blends visual-semantic priority with geometric novelty ($\text{weight}=0.50$, frontier-first), and executes collision-free discrete plans via $A^*$ search in $(x,z,\theta)$ space.
+\subsection{RGB-Only Spatial-Semantic Mapping \& Frontier Planning}
+Operating strictly from odometry and collisions (no depth), \texttt{B3\_semantic\_map} maintains a $0.25$\,m 2D grid labeling cells as \texttt{VISITED}, \texttt{OBSTACLE} (updated immediately upon forward collisions), or \texttt{UNKNOWN}. After a 3-action $360^\circ$ panoramic scan scored jointly by the VLM, the agent executes up to 2 approach steps if any scan view reaches relevance $\ge 0.65$. Otherwise, it extracts topological frontiers adjacent to \texttt{VISITED} cells, anchors each frontier to its clearest prior viewpoint, presents candidate frontier images to the VLM (\emph{Visual Frontier Selection}), blends visual-semantic priority with geometric novelty ($\text{weight}=0.50$, frontier-first), and plans collision-free action sequences via $A^*$ search in $(x,z,\theta)$ space. Appendix~\ref{app:map} visualizes step-by-step map evolution on a real test episode.
 
 \subsection{Crop-and-Zoom Verification \& Two-View Stopping}
-Iterative tuning strictly on the 12-question development split (v3.1 $\to$ v3.4) revealed three critical failure mechanisms that shaped the final frozen design:
+Development-set tuning on 2 homes (12 questions, v3.1 $\to$ v3.4) motivated three core mechanisms:
 \begin{enumerate}
-    \item \textbf{Eliminating Context Poisoning}: Passing overly narrow parsed target constraints and negative free-text step notes into the final answerer caused the VLM to abstain (\texttt{unknown}) even when visual evidence was present. Removing negative notes and unifying comparative top-$k$ ($k=6$) visual reranking across all active baselines eliminated \texttt{Dropped by Selection} ($0/59$).
-    \item \textbf{Two-Stage 2D BBox Crop-and-Zoom}: When a frame triggers verification (relevance $\ge 0.72$, bounded to at most 3 mid-episode checks with a 2-step cooldown), the VLM first predicts a normalized 2D bounding box \texttt{target\_bbox} if \texttt{target\_present} is true; we crop and upscale that region to $960\times 540$ for a second fine-grained inspection pass (crucial for small appliances, wall switches, and distant colors).
-    \item \textbf{Two-View Self-Consistency Early Stopping}: Single-view high-confidence answers frequently triggered premature stops on distant or negative claims (e.g., ``no object visible''). We enforce three guards before early stopping: (a) a minimum exploration floor ($t \ge 6$ actions); (b) an \emph{absence-claim guard} blocking early stops on negative/existence-denial answers; and (c) \emph{two-view consensus}, requiring two distinct viewpoints separated by $\ge 2$ steps to produce semantically agreeing answers each with confidence $\ge 0.80$.
+    \item \textbf{Context-Clean Comparative Reranking}: Removing narrow target-spec filters and negative step notes from the final prompt eliminated premature \texttt{unknown} abstentions, while unified top-$k$ ($k=6$) batch reranking eliminated \texttt{Dropped by Selection} ($0/59$).
+    \item \textbf{Two-Stage 2D BBox Crop-and-Zoom}: High-relevance views ($\ge 0.72$, capped at 3 mid-episode checks, 2-step cooldown) first predict a normalized \texttt{target\_bbox}; the cropped region is upscaled to $960{\times}540$ for fine-grained re-inspection of small fixtures, labels, or distant colors.
+    \item \textbf{Evidence-Aware Two-View Early Stopping}: To prevent single-frame hallucinations and premature negative stops, early stopping requires: (a) $t \ge 6$ actions; (b) a \emph{non-absence guard} blocking negative/existence-denial early stops; and (c) \emph{two-view consensus}, where two views separated by $\ge 2$ steps agree semantically with confidence $\ge 0.80$.
 \end{enumerate}
 
-\subsection{Single-GPU Inference \& Fault-Tolerant Pipeline}
-All 413 episodes were executed on a single NVIDIA L20 (48\,GB VRAM) serving \texttt{Qwen3-VL-32B-Instruct-FP8} ($\approx 33.5$\,GiB active VRAM) via \texttt{vLLM}~\cite{kwon2023vllm} with prefix caching and continuous batching (\texttt{--max-num-seqs 4}, \texttt{--max-model-len 8192}), paired with a multi-threaded episode runner (\texttt{ThreadPoolExecutor}), isolated Habitat-Sim EGL subprocesses, and atomic checkpoint resumption (zero episode loss across cloud session interruptions).
+\subsection{Single-GPU Serving \& Fault-Tolerant Pipeline}
+All 413 episodes ran on a single NVIDIA L20 (48\,GB VRAM) serving \texttt{Qwen3-VL-32B-Instruct-FP8} ($\approx 33.5$\,GiB VRAM) via \texttt{vLLM}~\cite{kwon2023vllm} with prefix caching and continuous batching (\texttt{--max-num-seqs 4}, \texttt{--max-model-len 8192}), paired with multi-threaded episode execution (\texttt{ThreadPoolExecutor}), isolated Habitat-Sim EGL subprocesses, and atomic checkpoint resumption.
 
 % ==========================================================================
 \section{Experimental Setup \& Evaluation Protocol}
 
-\paragraph{Frozen Benchmark Construction (\texttt{hm3d-test-v1}).} From the 8 HM3D-minival residences matching OpenEQA (91 candidate questions), 2 homes (12 primary questions) were strictly reserved as the development split for all prompt and threshold tuning. The remaining 6 unseen residences formed the test pool (60 primary quotas across 7 OpenEQA categories plus 14 reserves). Before running any v3 models, every test episode was offline-verified in Habitat-Sim 0.3.3 under protocol \texttt{hm3d-starts-v1} to ensure: (1) initial view $I_0$ lacks sufficient visual evidence, and (2) a valid evidence route exists within 20 actions. Exactly 56 primary questions passed directly, 3 failed primaries were replaced by verified same-home reserves, and 1 question in \texttt{HaxA7YrQdEC} (which had no reserves) was transparently omitted without replacement—yielding the frozen \textbf{59-question} test benchmark across 6 unseen homes and 39 distinct start poses.
+\paragraph{Frozen Benchmark (\texttt{hm3d-test-v1}).} Across the 8 HM3D-minival residences matching OpenEQA (91 candidate questions), 2 homes (12 primary questions) formed the development split for all tuning. The remaining 6 unseen homes (60 primary quotas across 7 OpenEQA categories plus 14 reserves) underwent offline Habitat-Sim 0.3.3 reachability verification under protocol \texttt{hm3d-starts-v1} requiring: (1) $I_0$ lacks sufficient visual evidence, and (2) an evidence route exists within 20 actions. Exactly 56 primaries passed directly, 3 were replaced by verified same-home reserves, and 1 question in \texttt{HaxA7YrQdEC} (no reserves available) was omitted without replacement—yielding the frozen \textbf{59-question} test split (6 unseen homes, 39 start poses).
 
-\paragraph{Metrics \& Exact Efficiency Formula.} We report OpenEQA \textbf{LLM-Match} ($M_i = (\sigma_i - 1)/4 \in [0,1]$, where $\sigma_i \in \{1,\dots,5\}$), \textbf{Binary Accuracy} ($\mathbb{I}[\sigma_i \ge 4]$), \textbf{Grounded Accuracy} (binary correct with evidence-supported citation), mean actions $A$, collisions, VLM calls, and per-episode \textbf{Efficiency Score $S$}:
-\begin{equation}
-    S = \frac{1}{N}\sum_{i=1}^{N} M_i \left(1 - \frac{A_i}{2B}\right), \qquad B = 20.
-    \label{eq:eff}
-\end{equation}
-Note that Eq.~\eqref{eq:eff} averages the product \emph{per episode}. Because successful episodes often stop earlier than failed ones ($\operatorname{Cov}(M_i, -A_i) > 0$), $\mathbb{E}[M_i(1-A_i/40)]$ slightly exceeds $\mathbb{E}[M_i](1-\mathbb{E}[A_i]/40)$ (e.g., $38.4\%$ vs.\ $37.1\%$ for \texttt{B2\_guided}).
+\paragraph{Exact Metric Definitions.} Following our evaluation code, we compute four episode-level metrics from the independent judge score $\sigma_i \in \{1,\dots,5\}$ and evidence-citation flag $\text{cit\_ev}_i$:
+\begin{itemize}
+    \item \textbf{LLM-Match}: $M_i = (\sigma_i - 1)/4 \in [0, 1]$, measuring semantic alignment against official references on OpenEQA's 1--5 rubric.
+    \item \textbf{Accuracy}: $\text{Acc}_i = \mathbb{I}[\sigma_i \ge 4]$, binary answer correctness irrespective of visual grounding.
+    \item \textbf{Grounded Accuracy}: $\text{GrdAcc}_i = \mathbb{I}[\sigma_i \ge 4 \;\wedge\; \text{cit\_ev}_i \ne \text{False}]$, requiring both a correct answer \emph{and} a visually supported cited frame (hence \texttt{B0\_start} achieves $10.2\%$ Accuracy via step-0 guessing but $0.0\%$ Grounded Accuracy).
+    \item \textbf{Per-Episode Efficiency $S$}:
+    \begin{equation}
+        S = \frac{1}{N}\sum_{i=1}^{N} M_i \left(1 - \frac{A_i}{2B}\right), \qquad B = 20.
+        \label{eq:eff}
+    \end{equation}
+    Because Eq.~\eqref{eq:eff} averages the product \emph{per episode} and successful runs stop earlier ($\operatorname{Cov}(M_i, -A_i) > 0$), $\mathbb{E}[M_i(1-A_i/40)]$ slightly exceeds $\mathbb{E}[M_i](1-\mathbb{E}[A_i]/40)$ (e.g., $38.4\%$ vs.\ $37.1\%$ on \texttt{B2\_guided}).
+\end{itemize}
 
-\paragraph{Independent Judge \& Statistical Testing.} To avoid self-evaluation bias, all 413 episodes were scored offline by an independent cross-family judge, \texttt{deepseek-chat} (\texttt{DeepSeek-V3}), using the standard OpenEQA 1--5 rubric with deterministic exact/yes-no short-circuiting ($0$ rule fallbacks across all 278 LLM-judged items). All pairwise differences are assessed via two-sided \textbf{10,000-resample paired bootstrap} tests across the exact same 59 questions (averaging the two random seeds per question for \texttt{B1\_random}).
+\paragraph{Independent Judge \& Paired Bootstrap.} All 413 episodes were scored offline by \texttt{deepseek-chat} (\texttt{DeepSeek-V3}), a distinct model family from \texttt{Qwen3-VL}, with deterministic exact/yes-no short-circuiting ($0$ rule fallbacks across 278 LLM-judged items). Pairwise comparisons use two-sided \textbf{10,000-resample paired bootstrap} tests across the identical 59 questions (averaging seeds 17 and 42 per question for \texttt{B1\_random}); Table~\ref{tab:bootstrap} also reports question-level Win/Loss/Tie (\texttt{W/L/T}) counts on the paired metric.
 
 % ==========================================================================
 \section{Main Results \& Statistical Analysis}
 
 \begin{table*}[t]
 \centering
-\caption{Main comparison and early-stopping ablation on the frozen 59-question HM3D test split (6 unseen homes, matched 20-action budget, identical \texttt{Qwen3-VL-32B-Instruct-FP8} agent, \textbf{\texttt{DeepSeek-V3} independent judge}). \texttt{B1\_random} is aggregated across two seeds ($17, 42$; $N{=}118$) and reported as $\text{mean}\pm\text{std}$. Best values in \textbf{bold}.}
+\caption{Main comparison and ablation on the frozen 59-question HM3D test split (6 unseen homes, 20-action budget, shared \texttt{Qwen3-VL-32B-Instruct-FP8} agent, \textbf{\texttt{DeepSeek-V3} independent judge}). \texttt{B1\_random} aggregates seeds $17, 42$ ($N{=}118$, $\text{mean}\pm\text{std}$). Latency denotes mean wall-clock seconds per episode on 1$\times$L20. Best values in \textbf{bold}.}
 \label{tab:main}
 \resizebox{\textwidth}{!}{%
-\begin{tabular}{lrrrrrrrrr}
+\begin{tabular}{lrrrrrrrrrr}
 \toprule
-\textbf{Condition} & \textbf{N} & \textbf{Acc (\%)} & \textbf{Grd.\ Acc (\%)} & \textbf{LLM-Match (\%)} & \textbf{Actions} & \textbf{Early-Stop (\%)} & \textbf{Eff.\ $S$ (\%)} & \textbf{Calls} & \textbf{Collisions} \\
+\textbf{Condition} & \textbf{N} & \textbf{Acc (\%)} & \textbf{Grd.\ Acc (\%)} & \textbf{LLM-Match (\%)} & \textbf{Actions} & \textbf{Early-Stop (\%)} & \textbf{Eff.\ $S$ (\%)} & \textbf{Calls} & \textbf{Lat.\ (s)} & \textbf{Collisions} \\
 \midrule
-\texttt{B0\_start} & 59 & 10.2 & 0.0 & 11.9 & 0.00 & 0.0 & 11.9 & 1.2 & 0.00 \\
-\texttt{B1\_random} (2 seeds) & 118 & 50.0 $\pm$ 6.0 & 49.1 & 53.8 $\pm$ 4.8 & 20.00 & 0.0 & 26.9 $\pm$ 2.4 & 6.3 & 1.21 \\
-\texttt{B1\_frontier} & 59 & 57.6 & 57.6 & 61.0 & 20.00 & 0.0 & 30.5 & 7.7 & 1.66 \\
-\texttt{B2\_guided} & 59 & \textbf{61.0} & \textbf{59.3} & 61.4 & 15.80 & 54.2 & 38.4 & 17.0 & 1.66 \\
-\texttt{B3\_semantic\_map} & 59 & 59.3 & 57.6 & 64.4 & \textbf{12.90} & 71.2 & \textbf{43.5} & 15.2 & \textbf{1.07} \\
+\texttt{B0\_start} & 59 & 10.2 & 0.0 & 11.9 & 0.00 & 0.0 & 11.9 & 1.2 & 10.2 & 0.00 \\
+\texttt{B1\_random} (2 seeds) & 118 & 50.0 $\pm$ 6.0 & 49.1 & 53.8 $\pm$ 4.8 & 20.00 & 0.0 & 26.9 $\pm$ 2.4 & 6.3 & 32.2 & 1.21 \\
+\texttt{B1\_frontier} & 59 & 57.6 & 57.6 & 61.0 & 20.00 & 0.0 & 30.5 & 7.7 & 33.9 & 1.66 \\
+\texttt{B2\_guided} & 59 & \textbf{61.0} & \textbf{59.3} & 61.4 & 15.80 & 54.2 & 38.4 & 17.0 & 170.5 & 1.66 \\
+\texttt{B3\_semantic\_map} & 59 & 59.3 & 57.6 & 64.4 & \textbf{12.90} & 71.2 & \textbf{43.5} & 15.2 & 159.6 & \textbf{1.07} \\
 \midrule
-\texttt{B3\_no\_stop} (Ablation) & 59 & \textbf{61.0} & 55.9 & \textbf{67.4} & 20.00 & 0.0 & 33.7 & 22.1 & 1.85 \\
+\texttt{B3\_no\_stop} (Ablation) & 59 & \textbf{61.0} & 55.9 & \textbf{67.4} & 20.00 & 0.0 & 33.7 & 22.1 & 202.5 & 1.85 \\
 \bottomrule
 \end{tabular}%
 }
@@ -165,17 +171,17 @@ Note that Eq.~\eqref{eq:eff} averages the product \emph{per episode}. Because su
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.92\textwidth]{../docs/figures/v34/fig1_pareto_efficiency.pdf}
+\includegraphics[width=0.91\textwidth]{../docs/figures/v34/fig1_pareto_efficiency.pdf}
 \vspace{-0.6em}
 \caption{\textbf{(a)} Accuracy--efficiency trade-off on the frozen 59-question benchmark with iso-efficiency contours $S=M(1-A/40)$ and seed std bar for \texttt{B1\_random}. \textbf{(b)} Per-episode Efficiency $S$ with 95\% paired bootstrap confidence intervals ($10{,}000$ resamples).}
 \label{fig:pareto}
 \end{figure*}
 
-Table~\ref{tab:main} and Figure~\ref{fig:pareto} summarize overall performance across all six evaluated configurations, while Table~\ref{tab:bootstrap} reports paired bootstrap significance tests. We distill three calibrated findings:
+Table~\ref{tab:main}, Figure~\ref{fig:pareto}, and Table~\ref{tab:bootstrap} report all quantitative comparisons.
 
 \begin{table}[t]
 \centering
-\caption{Two-sided paired bootstrap significance tests ($10{,}000$ resamples, $N{=}59$, \texttt{DeepSeek-V3} judge). Bold $p$-values indicate statistical significance ($p < 0.05$).}
+\caption{Two-sided paired bootstrap tests ($10{,}000$ resamples, $N{=}59$, \texttt{DeepSeek-V3} judge). \texttt{W/L/T} denotes paired question-level wins/losses/ties. Bold $p$-values indicate significance ($p < 0.05$).}
 \label{tab:bootstrap}
 \scriptsize
 \setlength{\tabcolsep}{3.0pt}
@@ -202,18 +208,18 @@ Table~\ref{tab:main} and Figure~\ref{fig:pareto} summarize overall performance a
 \end{tabular}
 \end{table}
 
-\paragraph{Finding 1: Active Exploration and Spatial-Semantic Mapping Improve Answer Quality and Exploration Cost.}
-Zero-action \texttt{B0\_start} scores only $11.9\%$ LLM-Match ($0.0\%$ grounded accuracy), confirming that active exploration is indispensable. Under the matched 20-action budget, \texttt{B3\_no\_stop} achieves the highest observed LLM-Match (\textbf{67.4\%}), significantly outperforming \texttt{B1\_random} ($+13.56\%$, $p=0.0008$; binary accuracy $+11.02\%$, $p=0.0200$). Even with early stopping enabled, \texttt{B3\_semantic\_map} ($64.4\%$) significantly outperforms \texttt{B1\_random} on both LLM-Match ($+10.59\%$, $p=0.0034$) and accuracy ($+9.32\%$, $p=0.0450$). Relative to stateless \texttt{B2\_guided}, adding the 2D spatial-semantic map and visual frontier selector consistently improves all observed aggregate metrics—higher LLM-Match ($64.4\%$ vs.\ $61.4\%$), fewer actions ($12.9$ vs.\ $15.8$), fewer VLM calls ($15.2$ vs.\ $17.0$), fewer collisions ($1.07$ vs.\ $1.66$), and higher Efficiency $S$ ($43.5\%$ vs.\ $38.4\%$, marginal $p=0.0638$). Against the strong geometric \texttt{B1\_frontier} baseline ($61.0\%$), \texttt{B3\_no\_stop} shows a $+6.36\%$ LLM-Match gain ($9$ wins vs.\ $7$ losses, $43$ ties) that does not reach statistical significance at $N=59$ ($p=0.1194$), underscoring the strength of systematic geometric coverage.
+\paragraph{Finding 1: Spatial-Semantic Mapping and Frontier Planning Improve Observed Quality and Efficiency.}
+Zero-action \texttt{B0\_start} achieves only $11.9\%$ LLM-Match ($0.0\%$ grounded). Under the matched 20-action budget, \texttt{B3\_no\_stop} attains the highest observed LLM-Match (\textbf{67.4\%}), significantly exceeding \texttt{B1\_random} ($+13.56\%$, $p=0.0008$; accuracy $+11.02\%$, $p=0.0200$). With early stopping enabled, \texttt{B3} ($64.4\%$) still significantly outperforms \texttt{B1\_random} on LLM-Match ($+10.59\%$, $p=0.0034$) and accuracy ($+9.32\%$, $p=0.0450$). Compared to stateless \texttt{B2\_guided}, our spatial-semantic mapping and frontier planning enhancement improves observed LLM-Match ($64.4\%$ vs.\ $61.4\%$), cuts actions ($12.9$ vs.\ $15.8$), collisions ($1.07$ vs.\ $1.66$), VLM calls ($15.2$ vs.\ $17.0$), and latency ($159.6$\,s vs.\ $170.5$\,s), raising Efficiency $S$ to $43.5\%$ vs.\ $38.4\%$ (marginal, $p=0.0638$, not significant at $\alpha=0.05$). Against strong geometric \texttt{B1\_frontier} ($61.0\%$), both \texttt{B3\_no\_stop} ($+6.36\%$, $p=0.1194$) and \texttt{B3} ($+3.39\%$, $p=0.4820$) yield positive but statistically non-significant LLM-Match margins at $N=59$.
 
-\paragraph{Finding 2: Two-View Early Stopping Introduces a Measurable Accuracy--Efficiency Trade-Off.}
-Comparing \texttt{B3\_semantic\_map} directly against \texttt{B3\_no\_stop} isolates the causal effect of early stopping: triggering on $71.2\%$ of episodes ($42/59$), early stopping saves \textbf{35.5\%} of environment actions ($20.0\to 12.9$), \textbf{31.2\%} of VLM calls ($22.1\to 15.2$), and \textbf{42.2\%} of collisions ($1.85\to 1.07$), producing a statistically significant Efficiency $S$ gain of $+9.86\%$ ($p=0.0014$) at an observed LLM-Match reduction of $3.0$ percentage points ($67.4\%\to 64.4\%$, $p=0.4904$). Among all evaluated conditions, \texttt{B3\_semantic\_map} achieves the highest Efficiency $S$ ($43.5\%$), significantly exceeding both \texttt{B1\_random} ($+16.64\%$, $p<0.0001$) and \texttt{B1\_frontier} ($+13.04\%$, $p<0.0001$).
+\paragraph{Finding 2: Environment Interaction Efficiency vs.\ VLM Inference Efficiency.}
+Comparing \texttt{B3} against \texttt{B3\_no\_stop} isolates early stopping: triggering on $71.2\%$ of episodes ($42/59$), early stopping saves \textbf{35.5\%} of environment actions ($20.0\to 12.9$), \textbf{42.2\%} of collisions ($1.85\to 1.07$), \textbf{31.2\%} of VLM calls ($22.1\to 15.2$), and \textbf{21.2\%} of wall-clock latency ($202.5$\,s $\to 159.6$\,s), delivering a significant Efficiency $S$ gain ($+9.86\%$, $p=0.0014$) for an observed $3.0\%$ LLM-Match drop ($p=0.4904$). Overall, \texttt{B3} achieves the highest Efficiency $S$ ($43.5\%$, $p<0.0001$ vs.\ both \texttt{B1\_random} and \texttt{B1\_frontier}). Crucially, however, Table~\ref{tab:main} reveals a \emph{physical-action vs.\ inference-compute trade-off}: geometric \texttt{B1\_frontier} uses all 20 physical steps yet requires only $7.7$ VLM calls ($33.9$\,s/episode), whereas \texttt{B3} saves $7.1$ physical actions at the cost of $2.0\times$ more VLM calls ($15.2$, $159.6$\,s). Thus, semantic planning is most advantageous when physical robot actuation is slower or riskier than GPU inference.
 
 % ==========================================================================
 \section{Failure Taxonomy, Human Audit \& Fine-Grained Analysis}
 
 \begin{table*}[t]
 \centering
-\caption{Complete 6-way outcome and failure taxonomy breakdown (\texttt{DeepSeek-V3} judge). Every row sums strictly to $N$, separating grounded successes from ungrounded correct guesses. Asterisks (*) denote automated visibility flags computed via frame relevance proxy ($\ge 0.70$). \texttt{Dropped by Selection} is $0$ across all conditions.}
+\caption{Complete 6-way outcome and failure taxonomy (\texttt{DeepSeek-V3} judge). Every row sums strictly to $N$. Asterisks (*) denote approximate automated visibility flags using the frame relevance proxy ($\ge 0.70$). \texttt{Dropped by Selection} is $0$ across all conditions.}
 \label{tab:taxonomy}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{lrrrrrrr}
@@ -233,20 +239,19 @@ Comparing \texttt{B3\_semantic\_map} directly against \texttt{B3\_no\_stop} isol
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.84\textwidth]{../docs/figures/v34/fig2_failure_taxonomy.pdf}
+\includegraphics[width=0.83\textwidth]{../docs/figures/v34/fig2_failure_taxonomy.pdf}
 \vspace{-0.6em}
 \caption{Complete outcome and failure taxonomy across all 6 configurations (100\% stacked, every bar summing strictly to $N$).}
 \label{fig:taxonomy}
 \end{figure*}
 
-\paragraph{Finding 3: Locating Visual Evidence Does Not Eliminate Perception and Reasoning Failures.}
-Table~\ref{tab:taxonomy} and Figure~\ref{fig:taxonomy} provide a complete accounting of all 413 episodes. First, our unified comparative reranker and JSON repair pipeline eliminate \texttt{Dropped by Selection} ($0$ everywhere) and reduce \texttt{Invalid JSON} to $0/59$ on all structured policies. Second, we explicitly distinguish \emph{Early Stopping} (a policy triggered on $42/59$ \texttt{B3} episodes, of which $26$ succeeded with substantial action savings) from \emph{Stopped Too Early} (the $16/59$ failure subset where early stopping preceded an incorrect answer). Third, even when \texttt{B3\_no\_stop} disables early stopping and attains low \texttt{Never Saw Evidence} ($3/59$ under our relevance $\ge 0.70$ proxy), $20/59$ episodes still fail as \texttt{Saw but Misread}. Thus, spatial memory and frontier exploration largely solve coarse target discovery, leaving fine-grained visual disambiguation and stopping calibration as the dominant remaining error sources.
+\paragraph{Finding 3: Perception and Stopping Dominate Remaining Errors.}
+Table~\ref{tab:taxonomy} and Figure~\ref{fig:taxonomy} account for all 413 episodes. First, unified comparative reranking eliminates \texttt{Dropped by Selection} ($0$ everywhere), and \texttt{Invalid JSON} was eliminated in all structured-policy configurations ($0/59$), while two cases remained in the random baseline ($2/118$). Second, decomposing \texttt{B3}'s $42/59$ ($71.2\%$) early stops reveals \textbf{26/59 (44.1\%) effective grounded early stops} versus \textbf{16/59 (27.1\%) \texttt{Stopped Too Early} failures} (compared to $24/59$ effective and $8/59$ premature stops on \texttt{B2\_guided}). Third, even under \texttt{B3\_no\_stop}, $20/59$ ($33.9\%$) episodes fail as \texttt{Saw but Misread} despite low \texttt{Never Saw Evidence} ($3/59$). Because evidence-visibility categories rely on an automated frame-relevance proxy ($\ge 0.70$) rather than exhaustive human frame verification, this failure taxonomy should be interpreted as an \emph{approximate diagnostic analysis}.
 
 \subsection{Independent Judge Reliability \& Human Audit}
-We validate scoring reliability in two ways:
 \begin{itemize}
-    \item \textbf{Cross-Family Inter-Judge Agreement}: Comparing our independent \texttt{DeepSeek-V3} judge against the local \texttt{Qwen3-VL-32B} judge across all 413 episodes yields \textbf{93.2\%} binary agreement ($\kappa=0.864$, Pearson $r=0.964$; on the 278 LLM-judged items alone: $89.9\%$, $\kappa=0.798$, $r=0.941$). Importantly, \texttt{DeepSeek-V3} produced $0$ formatting fallbacks (eliminating 9 \texttt{rule\_fallback} items from the local judge).
-    \item \textbf{30-Sample Stratified Human Audit}: We manually audited 30 stratified episodes (6 per main condition) on the OpenEQA 1--5 scale. Human ratings match \texttt{DeepSeek-V3} with \textbf{96.67\%} binary agreement ($29/30$, \textbf{Cohen's $\kappa=0.933$}), \textbf{86.67\%} exact 1--5 agreement ($26/30$), \textbf{93.33\%} within $\pm 1$ point ($\text{MAE}=0.200$), Pearson $r=0.949$, and Spearman $\rho=0.975$. Mean bias ($\text{DeepSeek} - \text{Human}$) is \textbf{-3.33\%} ($55.00\%$ vs.\ $58.33\%$), confirming that the independent judge is slightly conservative rather than inflated. All four score discrepancies occurred on subtle linguistic boundaries: spatial prepositions (2 \texttt{B1\_random} items answering \emph{``on the dark cabinet in the kitchen (area)''} vs.\ reference \emph{``next to the kitchen bar stools / outside the kitchen''}, scored 1 by DeepSeek vs.\ 3 by human), outdoor synonyms (1 \texttt{B3} item answering \emph{``on a patio outside''} vs.\ \emph{``balcony/porch/back deck''}, scored 3 vs.\ 4—the sole binary flip), and an ungrounded \texttt{B0} guess (3 vs.\ 2).
+    \item \textbf{Cross-Family Inter-Judge Agreement}: Comparing \texttt{DeepSeek-V3} against the local \texttt{Qwen3-VL-32B} judge across all 413 episodes yields \textbf{93.2\%} binary agreement ($\kappa=0.864$, Pearson $r=0.964$; on the 278 LLM-judged items: $89.9\%$, $\kappa=0.798$, $r=0.941$), with identical monotonic ranking while eliminating 9 local \texttt{rule\_fallback} cases.
+    \item \textbf{30-Sample Stratified Human Audit (Reliability Validation)}: As a stratified reliability validation (6 samples per main condition, rather than exhaustive full-dataset human evaluation), human 1--5 ratings match \texttt{DeepSeek-V3} with \textbf{96.67\%} binary agreement ($29/30$, \textbf{Cohen's $\kappa=0.933$}), \textbf{86.67\%} exact match ($26/30$), \textbf{93.33\%} within $\pm 1$ ($\text{MAE}=0.200$), Pearson $r=0.949$, and Spearman $\rho=0.975$. Mean bias ($\text{DeepSeek}-\text{Human}$) is \textbf{-3.33\%} ($55.00\%$ vs.\ $58.33\%$), confirming slightly conservative rather than inflated scoring. All four discrepancies occurred on nuanced spatial/synonym boundaries: two \texttt{B1\_random} spatial-preposition items (\emph{``in the kitchen (area)''} vs.\ \emph{``next to the kitchen bar stools / outside the kitchen''}, 1 vs.\ 3), one \texttt{B3} outdoor synonym (\emph{``patio outside''} vs.\ \emph{``balcony/porch/deck''}, 3 vs.\ 4—the sole binary flip), and one ungrounded \texttt{B0} guess (3 vs.\ 2).
 \end{itemize}
 
 \begin{figure*}[t]
@@ -257,15 +262,14 @@ We validate scoring reliability in two ways:
 \label{fig:breakdown}
 \end{figure*}
 
-\subsection{Per-Scene and Per-Category Analysis}
-Figure~\ref{fig:breakdown} disaggregates performance across the 6 unseen homes and 7 question categories. Across residences, difficulty varies markedly—from \texttt{SUHsP6z2gcJ} (\texttt{B3} $90.0\%$) to visually cluttered \texttt{HaxA7YrQdEC} ($46.4\%$) and \texttt{y9hTuugGdiq} (\texttt{B3} $40.9\%$, recovering to $56.8\%$ under \texttt{B3\_no\_stop}). Across categories, \texttt{B3} exhibits its clearest gains over geometric frontier exploration on \textbf{Object Localization} ($52.1\%$ vs.\ $39.6\%$, $n=12$) and \textbf{Functional Reasoning} ($57.5\%$ vs.\ $45.0\%$, $n=10$), where semantic frontier prioritization helps locate task-relevant household appliances and spatial landmarks. Conversely, on \textbf{Object State Recognition} ($n=9$) and \textbf{Spatial Understanding} ($n=4$), disabling early stopping (\texttt{B3\_no\_stop}) recovers $+11.1\%$ and $+25.0\%$ respectively, indicating that verifying fine object states benefits from additional close-up viewpoints.
+\subsection{Per-Scene, Per-Category \& Qualitative Case Studies}
+Figure~\ref{fig:breakdown} shows substantial cross-scene variance—from \texttt{SUHsP6z2gcJ} (\texttt{B3} $90.0\%$) to cluttered \texttt{HaxA7YrQdEC} ($46.4\%$) and \texttt{y9hTuugGdiq} (\texttt{B3} $40.9\%$, rising to $56.8\%$ under \texttt{B3\_no\_stop}). Across categories, \texttt{B3} shows its clearest gains over geometric frontier exploration on \textbf{Object Localization} ($52.1\%$ vs.\ $39.6\%$, $n=12$) and \textbf{Functional Reasoning} ($57.5\%$ vs.\ $45.0\%$, $n=10$), whereas \textbf{Object State Recognition} ($n=9$) and \textbf{Spatial Understanding} ($n=4$) benefit from additional close-up views under \texttt{B3\_no\_stop} ($+11.1\%$ and $+25.0\%$).
 
-\subsection{Qualitative Case Studies}
-Table~\ref{tab:cases} illustrates four representative episodes highlighting both the strengths and remaining failure modes of our system. In \texttt{2227a360} and \texttt{30d3104b}, \texttt{B3} navigates directly to the target region and stops early in 10--12 actions with accurate answers where \texttt{B1\_frontier} fails after 20 actions. Conversely, \texttt{13d097e7} exemplifies \emph{overconfident two-view stopping}: \texttt{B3} reaches two-view consensus ($0.90$ confidence at steps $9$ and $12$) on \emph{``kitchen sink''} ($0.50$), whereas \texttt{B3\_no\_stop} continues exploring to discover the refrigerator water dispenser ($1.00$). Finally, \texttt{5d538466} illustrates a persistent \emph{perception bottleneck}: despite spending all 20 steps, both \texttt{B3} variants misidentify a low-contrast wall circuit breaker box above a light switch as \emph{``a framed abstract painting.''}
+Table~\ref{tab:cases} summarizes four representative episodes: \texttt{2227a360} and \texttt{30d3104b} demonstrate effective semantic early stopping in 10--12 actions where \texttt{B1\_frontier} fails after 20 actions; \texttt{13d097e7} illustrates overconfident two-view stopping on \emph{``kitchen sink''} ($0.5$) recovered to \emph{``fridge dispenser''} ($1.0$) by \texttt{B3\_no\_stop}; and \texttt{5d538466} exposes a pure visual misreading failure despite 20 actions.
 
 \begin{table}[t]
 \centering
-\caption{Representative qualitative case studies from the frozen 59-question test split (\texttt{DeepSeek-V3} LLM-Match shown in parentheses).}
+\caption{Representative qualitative case studies from the frozen 59-question test split (\texttt{DeepSeek-V3} LLM-Match in parentheses).}
 \label{tab:cases}
 \scriptsize
 \setlength{\tabcolsep}{3.0pt}
@@ -287,15 +291,15 @@ Table~\ref{tab:cases} illustrates four representative episodes highlighting both
 % ==========================================================================
 \section{Limitations \& Ethical Compliance}
 \begin{itemize}
-    \item \textbf{Statistical Power ($N=59$)}: Constrained by the 6 unseen test residences in HM3D-minival and single-GPU 32B interactive runtime (413 episodes, $\sim 5{,}000+$ multimodal calls). While gains over \texttt{B1\_random} and Efficiency $S$ gains over all baselines are statistically significant ($p<0.05$), validating smaller LLM-Match margins over strong geometric \texttt{B1\_frontier} ($+6.36\%$, $p=0.1194$) requires scaling to full HM3D-val.
-    \item \textbf{Early-Stopping Calibration}: Two-view consensus prevents naive single-frame hallucinations, yet $16/59$ \texttt{B3} episodes still stop prematurely on plausible but suboptimal hypotheses. Future work should incorporate target bounding-box area thresholds and split-conformal calibration on a larger development set.
-    \item \textbf{Evidence-Visibility Proxy}: Automated \texttt{Never Saw Evidence} vs.\ \texttt{Saw but Misread} counts rely on model-scored relevance ($\ge 0.70$) rather than exhaustive frame-level human masks.
-    \item \textbf{Data Compliance}: In accordance with the Matterport HM3D license, no scene meshes, navmeshes, or raw HM3D RGB frames are redistributed in our public repository; temporary cloud compute storage is purged upon local archival.
+    \item \textbf{Sample Size ($N=59$)}: Constrained by the 6 unseen test homes in HM3D-minival and single-GPU 32B runtime (413 episodes, $\sim 5{,}000+$ multimodal calls). Scaling to full HM3D-val is needed to test statistical significance of smaller LLM-Match margins over strong geometric \texttt{B1\_frontier} ($+6.36\%$, $p=0.1194$).
+    \item \textbf{Early-Stopping Calibration}: Two-view consensus cuts premature stops yet still incurs $16/59$ ($27.1\%$) \texttt{Stopped Too Early} failures; adding bounding-box area floors or split-conformal calibration on a larger dev set is a key next step.
+    \item \textbf{Odometry Drift \& Map Uncertainty}: Our 2D grid uses noise-free Habitat odometry quantized to $0.25$\,m cells; real-robot deployment introduces odometry drift and collision-slip uncertainty that would require visual SLAM loop closure.
+    \item \textbf{Evidence Proxy \& Data Compliance}: Automated visibility buckets use a relevance proxy ($\ge 0.70$) rather than exhaustive human frame masks. Per the Matterport HM3D license, no scene meshes or raw HM3D RGB frames are redistributed in Git; cloud copies are purged upon local archival.
 \end{itemize}
 
 % ==========================================================================
 \section{Conclusion}
-We presented \textbf{Active EQA v3.4}, a single-GPU, RGB-only active embodied QA framework integrating 2D spatial-semantic frontier mapping, high-resolution Crop-and-Zoom verification, and two-view self-consistency early stopping. On a frozen 59-question HM3D benchmark evaluated by an independent \texttt{DeepSeek-V3} judge (validated by a 30-sample human audit, $\kappa=0.933$), our spatial-semantic agent achieves the highest observed LLM-Match ($67.4\%$) under a 20-action budget—significantly outperforming random exploration—while two-view early stopping reduces action cost by $35.5\%$ to achieve the highest efficiency score ($S=43.5\%$, $p<0.0001$ vs.\ random and frontier baselines). Our controlled ablations and complete failure taxonomy clarify that closing the remaining gap in Active EQA depends not only on better navigation, but equally on calibrated stopping and fine-grained visual reasoning.
+We presented \textbf{Active EQA v3.4}, a single-GPU, RGB-only active EQA system combining 2D spatial-semantic mapping and visual frontier planning, Crop-and-Zoom verification, and two-view self-consistency stopping. On a frozen 59-question HM3D benchmark judged by independent \texttt{DeepSeek-V3} (human audit $\kappa=0.933$), \texttt{B3\_no\_stop} achieves the highest observed LLM-Match ($67.4\%$, $p=0.0008$ vs.\ random), while early stopping (\texttt{B3}) cuts actions by $35.5\%$ and VLM calls by $31.2\%$ to reach the highest Efficiency $S$ ($43.5\%$, $p<0.0001$ vs.\ random and frontier baselines). Our diagnostic taxonomy and latency analysis highlight stopping calibration, inference-cost reduction, and fine-grained visual disambiguation as the central challenges ahead.
 
 % ==========================================================================
 \clearpage
@@ -346,5 +350,28 @@ Qwen Team.
 \newblock Qwen3-VL Technical Report / Model Card (\texttt{Qwen3-VL-32B-Instruct-FP8}).
 \newblock Alibaba Cloud, 2025.
 \end{thebibliography}
+
+% ==========================================================================
+\clearpage
+\onecolumn
+\appendix
+\section{Real-Episode 2D Occupancy-Semantic Map Evolution}
+\label{app:map}
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=\textwidth]{../docs/figures/v34/fig4_map_evolution.pdf}
+\vspace{-0.5em}
+\caption{Step-by-step evolution of the RGB-only $0.25$\,m 2D occupancy-semantic grid constructed online by \texttt{B3\_semantic\_map} on frozen test episode \texttt{6a6a7283} (\texttt{rsggHU7g7dh}: \emph{``Is there room for more furniture near the kitchen?''}, GT: \emph{Yes}). Green shading indicates VLM semantic relevance anchored to visited cells; red crossed cells mark obstacles inferred strictly from forward-move collisions; orange triangles denote active topological frontiers.}
+\label{fig:map_evo}
+\end{figure}
+
+Figure~\ref{fig:map_evo} illustrates how \texttt{B3\_semantic\_map} builds and exploits its RGB-only 2D occupancy-semantic grid without any depth sensor on real frozen test episode \texttt{6a6a7283} (\texttt{rsggHU7g7dh}):
+\begin{enumerate}
+    \item \textbf{Step 0 (Initialization)}: The agent initializes cell $(0,0)$ as \texttt{VISITED} and extracts 4 adjacent cardinal topological frontiers.
+    \item \textbf{Step 3 (Post-$360^\circ$ Scan)}: After 3 cardinal rotations, the VLM scores all four views in a single batched call, anchoring directional semantic relevance onto the map and identifying the South corridor toward the kitchen as high priority.
+    \item \textbf{Step 10 (Frontier Pursuit \& Collision Obstacle Update)}: Following the planned $A^*$ path South from $(0,0)$ to $(0,5)$, the agent encounters a physical obstacle at $(0,6)$ and immediately marks $(0,6)$ as \texttt{OBSTACLE} (red $\times$), preventing repeated collisions and surfacing unexplored side frontiers at $(-1,5)$ and $(1,5)$.
+    \item \textbf{Step 15 (Obstacle Rerouting \& Two-View Consensus Stop)}: The planner routes around the obstacle to $(-1,5)$, logs two additional boundary obstacles at $(-1,6)$ and $(-2,5)$, verifies open floor space near the kitchen from a second distinct viewpoint, and triggers early stopping with \emph{``Yes, there is room for more furniture near the kitchen''} ($\text{LLM-Match}=1.0$, saving 5 actions). By contrast, pure geometric \texttt{B1\_frontier} exhausts all 20 actions on this episode and abstains (\texttt{unknown}, $\text{LLM-Match}=0.0$).
+\end{enumerate}
 
 \end{document}
