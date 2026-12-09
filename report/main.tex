@@ -112,18 +112,50 @@ We evaluate six configurations sharing the \textbf{exact same VLM backbone and f
 \end{itemize}
 
 \subsection{RGB-Only Spatial-Semantic Mapping \& Frontier Planning}
-Operating strictly from odometry and collisions (no depth), \texttt{B3\_semantic\_map} maintains a $0.25$\,m 2D grid labeling cells as \texttt{VISITED}, \texttt{OBSTACLE} (updated immediately upon forward collisions), or \texttt{UNKNOWN}. After a 3-action $360^\circ$ panoramic scan scored jointly by the VLM, the agent executes up to 2 approach steps if any scan view reaches relevance $\ge 0.65$. Otherwise, it extracts topological frontiers adjacent to \texttt{VISITED} cells, anchors each frontier to its clearest prior viewpoint, presents candidate frontier images to the VLM (\emph{Visual Frontier Selection}), blends visual-semantic priority with geometric novelty ($\text{weight}=0.50$, frontier-first), and plans collision-free action sequences via $A^*$ search in $(x,z,\theta)$ space. Appendix~\ref{app:map} visualizes step-by-step map evolution on a real test episode.
+Operating strictly from odometry $(x_t,z_t,\theta_t)$ and binary collision feedback (no depth camera or external 3D detector), \texttt{B3\_semantic\_map} maintains an online $0.25$\,m discrete 2D grid marking each cell as \texttt{VISITED}, \texttt{OBSTACLE} (inferred immediately when \texttt{MoveAhead} collides), or \texttt{UNKNOWN}. After an initial 3-action $360^\circ$ panoramic scan scored jointly in one batched VLM call, the agent performs a brief post-scan approach confirmation (up to 2 forward steps) toward the highest-scoring heading whenever scan relevance reaches $\ge 0.65$.
+
+When additional exploration is required, the map extracts topological frontier cells adjacent to \texttt{VISITED} space and anchors each frontier $f$ to its clearest prior viewpoint image. Rather than asking the VLM to reason over raw $(x,z)$ coordinates, \texttt{B3} presents candidate frontier anchor images to the VLM (\emph{Visual Frontier Selection}) to obtain semantic priority $s_{\text{sem}}(f) \in [0,1]$, blends it with inverse-distance geometric utility $s_{\text{geo}}(f)$:
+\begin{equation}
+    U(f) = w_{\text{sem}}\, s_{\text{sem}}(f) + (1 - w_{\text{sem}})\, s_{\text{geo}}(f), \qquad w_{\text{sem}} = 0.50,
+    \label{eq:frontier}
+\end{equation}
+and computes a collision-free discrete action sequence to the highest-utility frontier via $A^*$ search in $(x,z,\theta)$ state space (penalizing repeated visits). Table~\ref{tab:modules} summarizes the exact inputs, operations, and outputs of every component; Appendix~\ref{app:map} visualizes step-by-step map evolution on a real test episode.
+
+\begin{table}[t]
+\centering
+\caption{Module-level inputs, core mechanisms, and outputs of \texttt{B3\_semantic\_map} (Active EQA v3.4).}
+\label{tab:modules}
+\scriptsize
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{1.65cm}>{\raggedright\arraybackslash}p{2.15cm}>{\raggedright\arraybackslash}p{3.65cm}}
+\toprule
+\textbf{Module} & \textbf{Inputs} & \textbf{Core Mechanism \& Outputs} \\
+\midrule
+$360^\circ$ Panoramic Scan & 4 cardinal RGB views ($960{\times}540$), $Q$ & Batched VLM scoring (3 acts) $\to$ per-view relevance, semantic cues, and approach trigger ($\ge 0.65$). \\
+\midrule
+2D Spatial-Semantic Map & Pose $(x,z,\theta)$, collision flag, VLM scores & Updates $0.25$\,m grid (\texttt{VISITED}/\texttt{OBSTACLE}), extracts anchor-linked frontiers, plans $A^*$ paths. \\
+\midrule
+Visual Frontier Chooser & Frontier anchor images, $Q$, grid distances & Ranks doorway/corridor anchors via Eq.~\eqref{eq:frontier} ($w_{\text{sem}}{=}0.50$) $\to$ next target frontier $f^*$. \\
+\midrule
+2D BBox Crop \& Zoom & Trigger frame ($\text{rel}\ge 0.72$), $Q$ & Predicts normalized \texttt{target\_bbox} $\to$ crops \& upscales to $960{\times}540$ for fine-grained re-verification. \\
+\midrule
+Two-View Stopper & Candidate answers, confidences, step IDs & Stops iff $t\ge 6$, non-absence answer, and 2 views ($\Delta t\ge 2$) agree at conf.\ $\ge 0.80$. \\
+\midrule
+Comparative Reranker & Evidence buffer (all visited frames), $Q$ & Unified top-$k$ ($k{=}6$) batch rerank $\to$ grounded final answer + cited evidence step. \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \subsection{Crop-and-Zoom Verification \& Two-View Stopping}
-Development-set tuning on 2 homes (12 questions, v3.1 $\to$ v3.4) motivated three core mechanisms:
+Iterative diagnostics strictly on the 2-home development split (12 questions, v3.1 $\to$ v3.4) exposed three concrete failure mechanisms that shaped our final frozen architecture:
 \begin{enumerate}
-    \item \textbf{Context-Clean Comparative Reranking}: Removing narrow target-spec filters and negative step notes from the final prompt eliminated premature \texttt{unknown} abstentions, while unified top-$k$ ($k=6$) batch reranking eliminated \texttt{Dropped by Selection} ($0/59$).
-    \item \textbf{Two-Stage 2D BBox Crop-and-Zoom}: High-relevance views ($\ge 0.72$, capped at 3 mid-episode checks, 2-step cooldown) first predict a normalized \texttt{target\_bbox}; the cropped region is upscaled to $960{\times}540$ for fine-grained re-inspection of small fixtures, labels, or distant colors.
-    \item \textbf{Evidence-Aware Two-View Early Stopping}: To prevent single-frame hallucinations and premature negative stops, early stopping requires: (a) $t \ge 6$ actions; (b) a \emph{non-absence guard} blocking negative/existence-denial early stops; and (c) \emph{two-view consensus}, where two views separated by $\ge 2$ steps agree semantically with confidence $\ge 0.80$.
+    \item \textbf{Eliminating Context Poisoning \& Frame Drops}: In v3.1, passing narrow parsed target specs and negative step notes into the final prompt caused \texttt{B2}/\texttt{B3} to abstain (\texttt{unknown}) even after seeing the target (dev accuracy dropped to $16.7\%$--$25.0\%$). Stripping negative free-text notes and unifying comparative top-$k$ ($k{=}6$) visual reranking across all active baselines lifted dev accuracy cleanly and eliminated \texttt{Dropped by Selection} ($0/59$ on test).
+    \item \textbf{Two-Stage 2D BBox Crop-and-Zoom}: Small household fixtures (switches, labels, distant appliances) are frequently misread in wide-angle frames. Whenever a frame triggers verification (relevance $\ge 0.72$, bounded to at most 3 mid-episode checks with a 2-step cooldown), the VLM first predicts \texttt{target\_present} and a normalized 2D bounding box \texttt{target\_bbox}; the cropped region is upscaled to $960{\times}540$ for a second inspection pass.
+    \item \textbf{Evidence-Aware Two-View Early Stopping}: Single-view high-confidence predictions routinely stopped too early on negative claims (e.g., ``no cartoon visible''). Our final v3.4 stopper enforces three guards: (a) a minimum exploration floor ($t \ge 6$ actions); (b) an \emph{absence-claim guard} disallowing early stops on existence-denial answers; and (c) \emph{two-view self-consistency}, requiring two distinct viewpoints separated by $\ge 2$ steps to produce semantically agreeing answers each with confidence $\ge 0.80$.
 \end{enumerate}
 
 \subsection{Single-GPU Serving \& Fault-Tolerant Pipeline}
-All 413 episodes ran on a single NVIDIA L20 (48\,GB VRAM) serving \texttt{Qwen3-VL-32B-Instruct-FP8} ($\approx 33.5$\,GiB VRAM) via \texttt{vLLM}~\cite{kwon2023vllm} with prefix caching and continuous batching (\texttt{--max-num-seqs 4}, \texttt{--max-model-len 8192}), paired with multi-threaded episode execution (\texttt{ThreadPoolExecutor}), isolated Habitat-Sim EGL subprocesses, and atomic checkpoint resumption.
+All 413 episodes ran on a single NVIDIA L20 (48\,GB VRAM) serving \texttt{Qwen3-VL-32B-Instruct-FP8} ($\approx 33.5$\,GiB active VRAM) via \texttt{vLLM}~\cite{kwon2023vllm} with prefix caching and continuous batching (\texttt{--max-num-seqs 4}, \texttt{--max-model-len 8192}). On the client side, a multi-threaded orchestrator (\texttt{ThreadPoolExecutor}) drives isolated Habitat-Sim hardware-EGL subprocesses with balanced-brace JSON auto-repair, portable file locks, and atomic \texttt{.tmp}$\to$\texttt{.json} checkpointing—enabling seamless crash recovery with zero lost episodes across cloud session interruptions.
 
 % ==========================================================================
 \section{Experimental Setup \& Evaluation Protocol}
