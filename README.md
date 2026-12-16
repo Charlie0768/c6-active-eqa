@@ -2,11 +2,17 @@
 
 本项目研究在 20 步环境动作预算内，根据问题探索住宅能否比随机走动更有效地找到证据并答对。正式实验采用课程 C6 的路线 A。[课程要求](https://nlp-course-cuhksz.github.io/final-project.html)
 
-## 当前进度
+## v3.4 正式结果
+
+在冻结的 59 道 OpenEQA 题和 6 套 HM3D 测试住宅上，共评估 413 个 episode。B3 跑满 20 步时的 LLM-Match 为 67.4%，比随机探索高 13.6 个百分点。开启提前停止后，平均动作数降至 12.9（减少 35.5%），LLM-Match 为 64.4%，效率分数为 43.5%。
+
+[正式评估和统计检验](docs/HM3D_FORMAL_RESULTS_V3.md) · [论文](report/main.pdf) · [海报](report/poster.pdf) · [4 分钟讲稿](report/PITCH_4min.docx)
+
+## v1/v2 实验记录与工作站流程
 
 下次由 Windows 成员准备时，请先看 [三小时机房准备清单](docs/NEXT_SESSION_WINDOWS.md)。同一 8B 模型下的 v1/v2 B3 对照见 [8 题配对试跑](data/v1_v2_paired_20261204/README.md)。
 
-本分支的 5090 实测、精确缓存入口与三小时续跑流程见 [v2 工作站交接](docs/V2_WORKSTATION_HANDOFF.md)。下文的 59 题四组结果属于 v1，v2 的 59 题正式批次尚未启动。
+v2 的 5090 实测、精确缓存入口与三小时续跑流程见 [v2 工作站交接](docs/V2_WORKSTATION_HANDOFF.md)。下文的 59 题四组结果属于 v1，当时尚未启动 v2 的 59 题正式批次。
 
 截至 2026-12-01，已完成冻结的 59 道 OpenEQA 题在 6 套 HM3D 住宅中的四组对照，共 236 条结果，均已完成答案评分与引用审核。各组使用相同的 Qwen3-VL-2B-Instruct MLX 4-bit 回答模型。
 
